@@ -12,11 +12,13 @@ COPY templates/ templates/
 COPY static/ static/
 COPY translations/ translations/
 
-# Run as non-root (uid 1000 matches the first user on most Linux hosts, so the
-# bind-mounted ./data directory is writable without extra steps).
+# The app runs as the unprivileged user appuser (uid 1000). The entrypoint
+# starts as root only to make the /data volume writable for it, then drops
+# root before starting the app.
 RUN useradd --no-create-home --uid 1000 appuser \
     && mkdir /data && chown appuser /data
-USER appuser
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
 
 # config.yaml lives in the /data volume and is edited through the web UI.
 ENV CONFIG_PATH=/data/config.yaml \

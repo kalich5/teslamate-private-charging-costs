@@ -78,6 +78,7 @@ def save(path: str, config: dict) -> None:
     try:
         with os.fdopen(fd, "w") as f:
             f.write(text)
+        os.chmod(tmp, 0o644)  # mkstemp creates 0600; keep the file readable on the host
         try:
             os.replace(tmp, path)
             return

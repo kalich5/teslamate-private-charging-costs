@@ -466,3 +466,22 @@ class TestRecalculation:
                                             "recalc_location": "Home",
                                             "recalc_from": "2024-04-01", "recalc_to": "2024-03-01"})
         assert resp.status_code == 400
+
+
+def test_unwritable_config_shows_error(tmp_path):
+    import os
+    folder = tmp_path / "data"
+    folder.mkdir()
+    app = create_app(config_path=str(folder / "config.yaml"), root_path="/pc", password="")
+    client = app.test_client()
+    token = csrf(client, "/pc/")
+    os.chmod(folder, 0o500)          # like a ./data folder created by root
+    try:
+        if os.access(folder, os.W_OK):
+            pytest.skip("running as root, permissions are not enforced")
+        resp = client.post("/pc/location/new", data=location_form(token))
+    finally:
+        os.chmod(folder, 0o700)
+    assert resp.status_code == 400
+    assert "Cannot save the configuration" in resp.get_data(as_text=True)
+

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 21:41+0000\n"
+"POT-Creation-Date: 2026-12-02 22:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_Hant\n"
@@ -72,6 +72,10 @@ msgstr "無法連線至 TeslaMate 資料庫：%(error)s"
 #, python-format
 msgid "Cannot read sessions from the TeslaMate database: %(error)s"
 msgstr "無法從 TeslaMate 資料庫讀取充電紀錄：%(error)s"
+
+#, python-format
+msgid "Cannot save the configuration to %(path)s: %(error)s"
+msgstr "無法將設定儲存到 %(path)s：%(error)s"
 
 msgid "Charges"
 msgstr "充電紀錄"

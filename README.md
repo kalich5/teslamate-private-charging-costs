@@ -57,7 +57,7 @@ The container joins TeslaMate's Docker network, which Compose calls `<folder>_de
 docker network ls | grep teslamate
 ```
 
-**3. Create the data folder** (owned by you, so the container — uid 1000 — can write the config):
+**3. Create the data folder** for the configuration (the container makes it writable for itself on start):
 
 ```bash
 mkdir -p data
@@ -70,6 +70,18 @@ docker compose up -d --build
 ```
 
 **5. Open** `http://<your-server>:4001/private-charging` and log in as `admin` with your `WEB_PASSWORD`.
+
+The address is made of the server's IP or name, the port (`PRIVATE_COSTS_PORT` in `.env`, default `4001`) and the path (`ROOT_PATH`, default `/private-charging`). To have it next to Grafana under your TeslaMate domain, see [Behind a reverse proxy](#behind-a-reverse-proxy-next-to-grafana).
+
+### Before you start
+
+- **Back up the TeslaMate database** — this tool writes costs into it. In your TeslaMate folder:
+
+  ```bash
+  docker compose exec -T database pg_dump -U teslamate teslamate > teslamate.bck
+  ```
+
+- **Costs set on a TeslaMate geo-fence** (*Geo-Fences → Charging Costs* in TeslaMate) are written by TeslaMate itself when a charge ends, so this tool will not touch those charges. Remove that cost in TeslaMate for locations you price here.
 
 ### First steps
 
