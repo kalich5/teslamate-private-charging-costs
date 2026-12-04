@@ -347,7 +347,15 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
         """Validate (when there is something to validate) and write the config."""
         if config.get("LOCATIONS"):
             prepare_config(config)
-        config_store.save(config_path, config)
+        write_config(config)
+
+    def write_config(config):
+        try:
+            config_store.save(config_path, config)
+        except OSError as e:
+            log.error("Cannot save %s: %s", config_path, e)
+            raise ConfigError(_("Cannot save the configuration to %(path)s: %(error)s",
+                                path=config_path, error=e.strerror or e))
 
     def render_location(location, index, error=None):
         cfg = load_config()
@@ -453,7 +461,10 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
         if not 0 <= index < len(cfg["LOCATIONS"]):
             abort(404)
         removed = cfg["LOCATIONS"].pop(index)
-        config_store.save(config_path, cfg)
+        try:
+            write_config(cfg)
+        except ConfigError as e:
+            return render_location(removed, index, str(e))
         flash(_("Location '%(name)s' deleted.", name=removed["name"]))
         return redirect(url_for("ui.index"))
 

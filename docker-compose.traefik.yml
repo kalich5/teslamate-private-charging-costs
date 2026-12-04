@@ -1,0 +1,20 @@
+# Add-on for TeslaMate's Traefik setup (one domain, Grafana at /grafana):
+# serves the web interface at https://<PRIVATE_COSTS_HOST>/private-charging
+# through TeslaMate's Traefik, with its Let's Encrypt certificate.
+#
+# Enable it in .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+#   PRIVATE_COSTS_HOST=teslamate.example.com   # the same as FQDN_TM in TeslaMate
+#
+# Needs Docker Compose 2.24 or newer (for !reset).
+services:
+  private-costs:
+    # Reachable only through Traefik (HTTPS), not on a port of the host.
+    ports: !reset []
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${TESLAMATE_NETWORK:-teslamate_default}"
+      traefik.http.services.private-costs.loadbalancer.server.port: "4001"
+      traefik.http.routers.private-costs.rule: "Host(`${PRIVATE_COSTS_HOST:?set PRIVATE_COSTS_HOST in .env}`) && (Path(`/private-charging`) || PathPrefix(`/private-charging/`))"
+      traefik.http.routers.private-costs.entrypoints: "websecure"
+      traefik.http.routers.private-costs.tls.certresolver: "tmhttpchallenge"

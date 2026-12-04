@@ -57,7 +57,7 @@ The container joins TeslaMate's Docker network, which Compose calls `<folder>_de
 docker network ls | grep teslamate
 ```
 
-**3. Create the data folder** (owned by you, so the container — uid 1000 — can write the config):
+**3. Create the data folder** for the configuration (the container makes it writable for itself on start):
 
 ```bash
 mkdir -p data
@@ -70,6 +70,18 @@ docker compose up -d --build
 ```
 
 **5. Open** `http://<your-server>:4001/private-charging` and log in as `admin` with your `WEB_PASSWORD`.
+
+The address is made of the server's IP or name, the port (`PRIVATE_COSTS_PORT` in `.env`, default `4001`) and the path (`ROOT_PATH`, default `/private-charging`). Using TeslaMate with a domain and Traefik (Grafana at `https://<domain>/grafana`)? Then the page can be at `https://<domain>/private-charging` — see [Behind a reverse proxy](#behind-a-reverse-proxy-next-to-grafana).
+
+### Before you start
+
+- **Back up the TeslaMate database** — this tool writes costs into it. In your TeslaMate folder:
+
+  ```bash
+  docker compose exec -T database pg_dump -U teslamate teslamate > teslamate.bck
+  ```
+
+- **Costs set on a TeslaMate geo-fence** (*Geo-Fences → Charging Costs* in TeslaMate) are written by TeslaMate itself when a charge ends, so this tool will not touch those charges. Remove that cost in TeslaMate for locations you price here.
 
 ### First steps
 
@@ -137,6 +149,8 @@ The same languages as TeslaMate's web app — Catalan, Chinese (simplified and t
 | `TESLAMATE_NETWORK` | `teslamate_default` | Docker network of your TeslaMate stack |
 | `PRIVATE_COSTS_PORT` | `4001` | Port on the host |
 | `ROOT_PATH` | `/private-charging` | URL path of the web interface |
+| `COMPOSE_FILE` | – | `docker-compose.yml:docker-compose.traefik.yml` to serve the page through TeslaMate's Traefik ([see below](#teslamates-traefik-setup-one-domain-grafana-at-grafana)) |
+| `PRIVATE_COSTS_HOST` | – | Your TeslaMate domain, for the Traefik setup |
 
 ### `config.yaml`
 
@@ -182,9 +196,20 @@ Rules:
 
 ### Behind a reverse proxy (next to Grafana)
 
-To serve the page at e.g. `https://teslamate.example.com/private-charging`, route that path to the container and keep the prefix — the app itself lives under `/private-charging` (change it with `ROOT_PATH`).
+To serve the page under your TeslaMate domain, e.g. `https://teslamate.example.com/private-charging`, route that path to the container and keep the prefix — the app itself lives under `/private-charging` (change it with `ROOT_PATH`).
 
-nginx:
+#### TeslaMate's Traefik setup (one domain, Grafana at `/grafana`)
+
+If you followed TeslaMate's [Traefik guide](https://docs.teslamate.org/docs/advanced_guides/traefik), add two lines to `.env` — `PRIVATE_COSTS_HOST` is the same domain as `FQDN_TM` in TeslaMate's `.env`:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+PRIVATE_COSTS_HOST=teslamate.example.com
+```
+
+Then `docker compose up -d --build` as usual. The page is served at `https://teslamate.example.com/private-charging` by TeslaMate's Traefik with its Let's Encrypt certificate (HTTP is redirected to HTTPS), and port 4001 is no longer opened on the host. TeslaMate at `/` and Grafana at `/grafana` keep working. The page keeps its own login (`WEB_PASSWORD`). Requires Docker Compose 2.24 or newer.
+
+#### nginx
 
 ```nginx
 location /private-charging/ {
@@ -193,19 +218,6 @@ location /private-charging/ {
     proxy_set_header X-Forwarded-Proto $scheme;
 }
 ```
-
-Traefik (labels on the `private-costs` service, like in TeslaMate's Traefik guide):
-
-```yaml
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.private-costs.rule=Host(`teslamate.example.com`) && PathPrefix(`/private-charging`)"
-      - "traefik.http.routers.private-costs.entrypoints=websecure"
-      - "traefik.http.routers.private-costs.tls.certresolver=tmhttpchallenge"
-      - "traefik.http.services.private-costs.loadbalancer.server.port=4001"
-```
-
-If the proxy already asks for a password (e.g. TeslaMate's basic-auth middleware), you can leave `WEB_PASSWORD` empty and remove the `ports:` mapping from `docker-compose.yml`, so the page is reachable only through the proxy.
 
 ### Command line
 
@@ -315,6 +327,8 @@ translations/      Translations (.po/.mo), babel.cfg for extraction
 tests.py           Tests of the calculation
 tests_web.py       Tests of the web interface, recalculation and translations
 config.yaml        Example configuration
+Dockerfile, docker-entrypoint.sh, docker-compose.yml
+docker-compose.traefik.yml   Add-on for TeslaMate's Traefik setup
 ```
 
 Run the tests:

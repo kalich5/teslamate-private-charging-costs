@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 21:41+0000\n"
+"POT-Creation-Date: 2026-12-02 22:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ko\n"
@@ -72,6 +72,10 @@ msgstr "TeslaMate 데이터베이스에 연결할 수 없습니다: %(error)s"
 #, python-format
 msgid "Cannot read sessions from the TeslaMate database: %(error)s"
 msgstr "TeslaMate 데이터베이스에서 충전 기록을 읽을 수 없습니다: %(error)s"
+
+#, python-format
+msgid "Cannot save the configuration to %(path)s: %(error)s"
+msgstr "설정을 %(path)s에 저장할 수 없습니다: %(error)s"
 
 msgid "Charges"
 msgstr "충전 기록"

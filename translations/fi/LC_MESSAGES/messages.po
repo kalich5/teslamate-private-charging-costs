@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 21:41+0000\n"
+"POT-Creation-Date: 2026-12-02 22:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -74,6 +74,10 @@ msgstr "TeslaMate-tietokantaan ei saada yhteyttä: %(error)s"
 #, python-format
 msgid "Cannot read sessions from the TeslaMate database: %(error)s"
 msgstr "Latauksia ei voida lukea TeslaMate-tietokannasta: %(error)s"
+
+#, python-format
+msgid "Cannot save the configuration to %(path)s: %(error)s"
+msgstr "Määritystä ei voi tallentaa kohteeseen %(path)s: %(error)s"
 
 msgid "Charges"
 msgstr "Lataukset"
