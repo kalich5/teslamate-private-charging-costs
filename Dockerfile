@@ -26,7 +26,9 @@ ENV CONFIG_PATH=/data/config.yaml \
     PORT=4001
 EXPOSE 4001
 
-HEALTHCHECK --interval=60s --timeout=5s \
+# Traefik routes to the container only once it is healthy, so check often
+# right after start (start-interval) and then every minute.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --start-interval=2s \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}{os.environ[\"ROOT_PATH\"].rstrip(\"/\")}/health')"
 
 # Web UI + built-in scheduler.  One-off CLI run:
