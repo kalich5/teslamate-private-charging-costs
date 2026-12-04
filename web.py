@@ -17,28 +17,36 @@ Environment:
 
 import hmac
 import logging
-import re
 import os
+import re
 import secrets
 import threading
 import time
 from datetime import date, datetime, timedelta, timezone
-from functools import wraps
 from zoneinfo import ZoneInfo, available_timezones
 
 import psycopg2
-from flask import (Blueprint, Flask, Response, abort, flash, jsonify, redirect,
-                   render_template, request, session, url_for)
+from flask import (
+    Blueprint,
+    Flask,
+    Response,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_babel import Babel, get_locale
 
-import i18n
-from i18n import _
-
 import config_store
+import i18n
 from geo import find_location
+from i18n import _
+from importer import ConfigError, billed_energy, db_connect, db_settings, prepare_config, run_import, to_float
 from pricing import parse_date, parse_time, period_for, tariff_periods
-from importer import (ConfigError, db_connect, db_settings, prepare_config, run_import,
-                      to_float, billed_energy)
 
 log = logging.getLogger(__name__)
 
@@ -175,7 +183,7 @@ def periods_from_form(form, strict: bool = True) -> list:
                 period["valid_from"] = parse_date(raw_date)
             except ValueError:
                 raise ConfigError(_("Invalid start date '%(date)s' of a price list "
-                                    "(expected YYYY-MM-DD).", date=raw_date))
+                                    "(expected YYYY-MM-DD).", date=raw_date)) from None
             del period["weekend_same"]
         for day_type in DAY_TYPES:
             source = day_type
@@ -185,7 +193,7 @@ def periods_from_form(form, strict: bool = True) -> list:
                      days=_("Monday – Friday") if day_type == "weekday" else _("Saturday – Sunday"),
                      date=raw_date)
             rows = zip(form.getlist(f"{pid}_{source}_from"), form.getlist(f"{pid}_{source}_to"),
-                       form.getlist(f"{pid}_{source}_price"))
+                       form.getlist(f"{pid}_{source}_price"), strict=False)
             blocks = []
             for frm, to, price in rows:
                 if not (frm or to or price):
@@ -195,7 +203,7 @@ def periods_from_form(form, strict: bool = True) -> list:
                         price = float(str(price).replace(",", "."))
                     except ValueError:
                         raise ConfigError(_("%(days)s: '%(price)s' is not a valid price.",
-                                            days=days, price=price))
+                                            days=days, price=price)) from None
                 blocks.append({"from": frm.strip(), "to": to.strip(), "price": price})
             blocks.sort(key=lambda b: (b["from"] or ""))
             period[day_type] = blocks
@@ -212,7 +220,7 @@ def location_from_form(form) -> dict:
             return cast(float(value)) if cast is int else cast(value)
         except ValueError:
             raise ConfigError(_("%(field)s: '%(value)s' is not a valid number.",
-                                field=label, value=value))
+                                field=label, value=value)) from None
 
     location = {
         "name": (form.get("name") or "").strip(),
@@ -392,7 +400,7 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
         except OSError as e:
             log.error("Cannot save %s: %s", config_path, e)
             raise ConfigError(_("Cannot save the configuration to %(path)s: %(error)s",
-                                path=config_path, error=e.strerror or e))
+                                path=config_path, error=e.strerror or e)) from e
 
     def render_location(location, index, error=None):
         cfg = load_config()
@@ -616,7 +624,8 @@ def main():
     if not os.environ.get("WEB_PASSWORD"):
         log.warning("WEB_PASSWORD is not set — the UI is open to anyone who can reach port %d.", port)
     from waitress import serve
-    log.info("Serving on http://0.0.0.0:%d%s/", port, os.environ.get("ROOT_PATH", "/private-charging").rstrip("/"))
+    root_path = os.environ.get("ROOT_PATH", "/private-charging").rstrip("/")
+    log.info("Serving on http://0.0.0.0:%d%s/", port, root_path)
     serve(app, host="0.0.0.0", port=port, threads=4)
 
 
