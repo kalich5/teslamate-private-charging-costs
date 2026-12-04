@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -117,6 +117,9 @@ msgstr "通貨は 3 文字のコードで入力してください（例: JPY）�
 
 msgid "Currency of your bill"
 msgstr "請求書の通貨"
+
+msgid "Dashboards"
+msgstr "ダッシュボード"
 
 msgid "Database"
 msgstr "データベース"

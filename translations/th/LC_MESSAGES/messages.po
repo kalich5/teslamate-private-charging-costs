@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: th\n"
@@ -119,6 +119,9 @@ msgstr "สกุลเงินต้องเป็นรหัส 3 ตัว
 
 msgid "Currency of your bill"
 msgstr "สกุลเงินในบิลของคุณ"
+
+msgid "Dashboards"
+msgstr "แดชบอร์ด"
 
 msgid "Database"
 msgstr "ฐานข้อมูล"

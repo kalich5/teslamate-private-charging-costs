@@ -23,6 +23,11 @@
           <a class="navbar-item {{ 'is-active' if request.endpoint == 'ui.sessions' }}" href="{{ url_for('ui.sessions') }}">{{ _('Charges') }}</a>
           <a class="navbar-item {{ 'is-active' if request.endpoint == 'ui.settings' }}" href="{{ url_for('ui.settings') }}">{{ _('Settings') }}</a>
         </div>
+        {# Links back to TeslaMate and Grafana, from TeslaMate's Settings → URLs #}
+        <div class="navbar-end">
+          {% if tm_links.teslamate %}<a class="navbar-item" href="{{ tm_links.teslamate }}">TeslaMate</a>{% endif %}
+          {% if tm_links.grafana %}<a class="navbar-item" href="{{ tm_links.grafana }}" target="_blank" rel="noopener">{{ _('Dashboards') }}</a>{% endif %}
+        </div>
       </div>
     </div>
   </nav>

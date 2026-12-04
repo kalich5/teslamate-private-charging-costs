@@ -122,6 +122,10 @@ For one location and a date range: preview the previous and the new cost of each
 
 > ⚠️ Recalculation **overwrites all costs** of charges at that location in the selected period — including costs entered in TeslaMate and costs calculated earlier.
 
+### Links to TeslaMate and Grafana
+
+If TeslaMate knows its own addresses (*Settings → URLs* in TeslaMate: Web App and Dashboards), the page shows **TeslaMate** and **Dashboards** links in its header, so you can get back in one click. TeslaMate's own header cannot be extended with extra links.
+
 ### Charges
 
 The last 100 TeslaMate charges with location, energy from the grid, cost and price per kWh — a quick check that everything adds up.

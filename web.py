@@ -51,6 +51,19 @@ FROM geofences
 ORDER BY name
 """
 
+# TeslaMate's own URLs (Settings → URLs) for links back to TeslaMate and Grafana.
+TESLAMATE_URLS_QUERY = "SELECT base_url, grafana_url FROM settings ORDER BY id LIMIT 1"
+LINKS_CACHE_SECONDS = 60
+
+_SAFE_URL = re.compile(r"^https?://[^\s\"'<>]+$", re.IGNORECASE)
+
+
+def safe_url(value):
+    """Return an http(s) URL without trailing slash, or None for anything else."""
+    value = (value or "").strip().rstrip("/")
+    return value if _SAFE_URL.match(value) else None
+
+
 RECENT_QUERY = """
 SELECT cp.id, cp.start_date, cp.end_date, cp.charge_energy_added, cp.charge_energy_used,
        cp.cost, p.latitude, p.longitude
@@ -331,13 +344,37 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
                 abort(400, _("Invalid or expired form token — reload the page and try again."))
         return None
 
+    links_cache = {"at": None, "value": {}}
+
+    def teslamate_links() -> dict:
+        """``{"teslamate": url, "grafana": url}`` from TeslaMate's settings (cached)."""
+        now = time.monotonic()
+        if links_cache["at"] is not None and now - links_cache["at"] < LINKS_CACHE_SECONDS:
+            return links_cache["value"]
+        value = {}
+        try:
+            conn = connect()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(TESLAMATE_URLS_QUERY)
+                    rows = cur.fetchall()
+            finally:
+                conn.close()
+            if rows:
+                base_url, grafana_url = rows[0]
+                value = {"teslamate": safe_url(base_url), "grafana": safe_url(grafana_url)}
+        except Exception as e:  # links are a convenience — never break a page
+            log.debug("Cannot read TeslaMate URLs: %s", e)
+        links_cache.update(at=now, value=value)
+        return value
+
     @bp.app_context_processor
     def inject():
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_hex(16)
         return {"csrf_token": session["csrf_token"], "auth_enabled": bool(password),
                 "runner": runner, "locale": str(get_locale()),
-                "languages": i18n.language_options()}
+                "languages": i18n.language_options(), "tm_links": teslamate_links()}
 
     # ── helpers ──
     def load_config():

@@ -32,6 +32,8 @@ class FakeCursor:
     def fetchall(self):
         if "geofences" in self.query:
             return self.rows["geofences"]
+        if "FROM settings" in self.query:
+            return self.rows.get("settings", [])
         return self.rows.get("recent", [])
 
     def close(self):
@@ -484,4 +486,54 @@ def test_unwritable_config_shows_error(tmp_path):
         os.chmod(folder, 0o700)
     assert resp.status_code == 400
     assert "Cannot save the configuration" in resp.get_data(as_text=True)
+
+
+# ─── Links back to TeslaMate / Grafana ────────────────────────────────────────
+
+class TestTeslaMateLinks:
+    def _app(self, tmp_path, settings_rows=None, connector=None):
+        calls = []
+
+        def connect():
+            calls.append(1)
+            if connector:
+                return connector()
+            return FakeConn({"geofences": [], "settings": settings_rows or []})
+
+        app = create_app(config_path=str(tmp_path / "c.yaml"), root_path="/pc", password="",
+                         db_connector=connect)
+        return app.test_client(), calls
+
+    def test_links_from_teslamate_settings(self, tmp_path):
+        client, _ = self._app(tmp_path, [("https://tm.example.com/", "https://tm.example.com/grafana")])
+        html = client.get("/pc/").get_data(as_text=True)
+        assert '<a class="navbar-item" href="https://tm.example.com">TeslaMate</a>' in html
+        assert 'href="https://tm.example.com/grafana" target="_blank"' in html
+
+    def test_unset_or_unsafe_urls_are_not_shown(self, tmp_path):
+        client, _ = self._app(tmp_path, [(None, "javascript:alert(1)")])
+        html = client.get("/pc/").get_data(as_text=True)
+        assert ">TeslaMate</a>" not in html and "javascript:" not in html
+
+    def test_database_down_page_still_works(self, tmp_path):
+        def broken():
+            raise OSError("connection refused")
+        client, _ = self._app(tmp_path, connector=broken)
+        resp = client.get("/pc/")
+        assert resp.status_code == 200
+        assert ">TeslaMate</a>" not in resp.get_data(as_text=True)
+
+    def test_urls_are_cached(self, tmp_path):
+        client, calls = self._app(tmp_path, [("https://tm.example.com", None)])
+        client.get("/pc/")
+        client.get("/pc/settings")
+        assert len(calls) == 1
+
+
+def test_safe_url():
+    from web import safe_url
+    assert safe_url(" http://192.168.1.5:4000/ ") == "http://192.168.1.5:4000"
+    assert safe_url("ftp://x") is None
+    assert safe_url('https://x" onclick="y') is None
+    assert safe_url("") is None and safe_url(None) is None
 
