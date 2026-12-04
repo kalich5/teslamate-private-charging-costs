@@ -55,7 +55,8 @@ def db_settings(cfg: dict | None, env=os.environ) -> dict:
 
 
 def db_connect(settings):
-    return psycopg2.connect(**settings)
+    # Fail fast instead of hanging a web page when the database is unreachable.
+    return psycopg2.connect(connect_timeout=5, **settings)
 
 
 # TeslaMate links every charging process to the position recorded when it

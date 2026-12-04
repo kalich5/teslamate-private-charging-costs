@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -119,6 +119,9 @@ msgstr "La devise doit être un code à 3 lettres, par ex. EUR."
 
 msgid "Currency of your bill"
 msgstr "Devise de votre facture"
+
+msgid "Dashboards"
+msgstr "Tableaux de bord"
 
 msgid "Database"
 msgstr "Base de données"

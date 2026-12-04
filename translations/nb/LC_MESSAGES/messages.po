@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nb\n"
@@ -119,6 +119,9 @@ msgstr "Valutaen må være en kode på 3 bokstaver, f.eks. NOK."
 
 msgid "Currency of your bill"
 msgstr "Valuta på regningen"
+
+msgid "Dashboards"
+msgstr "Dashboard - Grafana"
 
 msgid "Database"
 msgstr "Database"

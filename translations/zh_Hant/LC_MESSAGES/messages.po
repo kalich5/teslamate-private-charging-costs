@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_Hant\n"
@@ -117,6 +117,9 @@ msgstr "貨幣必須是 3 個字母的代碼，例如 TWD。"
 
 msgid "Currency of your bill"
 msgstr "帳單貨幣"
+
+msgid "Dashboards"
+msgstr "儀表板"
 
 msgid "Database"
 msgstr "資料庫"

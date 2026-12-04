@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 13:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ko\n"
@@ -117,6 +117,9 @@ msgstr "통화는 3자리 코드여야 합니다(예: KRW)."
 
 msgid "Currency of your bill"
 msgstr "청구서 통화"
+
+msgid "Dashboards"
+msgstr "대시보드"
 
 msgid "Database"
 msgstr "데이터베이스"
