@@ -6,16 +6,13 @@ Run with:
     pytest tests.py -v
 """
 
-import math
-from decimal import Decimal
 from datetime import datetime, timezone
+from decimal import Decimal
 
 import pytest
 
 from geo import distance_m, find_location
-from pricing import (parse_time, find_tariff, calculate_cost, energy_profile,
-                     validate_location, TariffGapError)
-
+from pricing import TariffGapError, calculate_cost, energy_profile, find_tariff, parse_time, validate_location
 
 # ─── geo.py ───────────────────────────────────────────────────────────────────
 
@@ -258,7 +255,8 @@ class TestPriceLists:
         ([{"valid_from": "2024-13-01", "weekday": OLD, "weekend": OLD}], "invalid start date"),
         ([{"weekday": OLD, "weekend": OLD}], "invalid start date"),
         ([{"valid_from": "2024-01-01", "weekday": OLD, "weekend": OLD},
-          {"valid_from": "2024-01-01", "weekday": OLD, "weekend": OLD}], "two price lists start on 2024-01-01"),
+          {"valid_from": "2024-01-01", "weekday": OLD, "weekend": OLD}],
+         "two price lists start on 2024-01-01"),
         ([{"valid_from": "2024-01-01", "weekday": OLD, "weekend": OLD},
           {"valid_from": "2025-01-01", "weekday": [{"from": "00:00", "to": "12:00", "price": 1}],
            "weekend": OLD}], "from 2025-01-01: no tariff after 12:00"),
@@ -375,6 +373,7 @@ class TestProcessSession:
 class TestAsUtc:
     def test_naive_is_treated_as_utc(self, monkeypatch):
         import time
+
         from importer import as_utc
         # Even with a non-UTC host timezone, naive DB timestamps are UTC.
         monkeypatch.setenv("TZ", "America/New_York")
@@ -388,6 +387,7 @@ class TestAsUtc:
 
     def test_aware_is_converted(self):
         from datetime import timedelta
+
         from importer import as_utc
         cet = timezone(timedelta(hours=1))
         assert as_utc(datetime(2026, 1, 12, 6, 30, tzinfo=cet)) == \

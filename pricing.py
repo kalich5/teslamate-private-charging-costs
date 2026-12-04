@@ -1,5 +1,5 @@
 import logging
-from datetime import date, datetime, timedelta, time
+from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
@@ -215,7 +215,7 @@ def energy_profile(samples: list, start: datetime, end: datetime, total_kwh: flo
     # 1) Increase of cumulative energy between consecutive samples.
     with_energy = [(d, float(e)) for d, e, _ in samples if e is not None]
     segments = weighted(
-        (d1, d2, e2 - e1) for (d1, e1), (d2, e2) in zip(with_energy, with_energy[1:])
+        (d1, d2, e2 - e1) for (d1, e1), (d2, e2) in zip(with_energy, with_energy[1:], strict=False)
     )
 
     # 2) Fallback: average charger power × time.
@@ -223,7 +223,7 @@ def energy_profile(samples: list, start: datetime, end: datetime, total_kwh: flo
         with_power = [(d, float(p)) for d, _, p in samples if p is not None]
         segments = weighted(
             (d1, d2, (p1 + p2) / 2 * (d2 - d1).total_seconds() / 3600)
-            for (d1, p1), (d2, p2) in zip(with_power, with_power[1:])
+            for (d1, p1), (d2, p2) in zip(with_power, with_power[1:], strict=False)
         )
 
     if not segments:

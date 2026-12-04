@@ -2,15 +2,15 @@ import argparse
 import logging
 import os
 import sys
+from datetime import date, datetime, time, timedelta, timezone
 
 import psycopg2
 import yaml
-from datetime import date, datetime, time, timedelta, timezone
 
+from fx import convert
 from geo import find_location
 from i18n import _
 from pricing import calculate_cost_profile, energy_profile, location_zone, validate_location
-from fx import convert
 
 logging.basicConfig(
     level=logging.INFO,
