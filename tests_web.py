@@ -341,7 +341,9 @@ class TestCatalogs:
 
     def _catalogs(self):
         import os
+
         from babel.messages.pofile import read_po
+
         from i18n import LANGUAGES
         base = os.path.join(os.path.dirname(__file__), "translations")
         pot = read_po(open(os.path.join(base, "messages.pot"), "rb"))
@@ -363,7 +365,9 @@ class TestCatalogs:
                     assert ph(m.string) == ph(m.id), f"{lang}: placeholders in {m.id!r}"
 
     def test_compiled_mo_is_up_to_date(self):
-        import io, os
+        import io
+        import os
+
         from babel.messages.mofile import write_mo
         for lang, _pot, po, path in self._catalogs():
             buf = io.BytesIO()
@@ -371,6 +375,25 @@ class TestCatalogs:
             with open(os.path.join(path, "messages.mo"), "rb") as fh:
                 assert fh.read() == buf.getvalue(), \
                     f"{lang}: run `pybabel compile -d translations`"
+
+    def test_template_matches_source_texts(self, tmp_path):
+        """messages.pot lists exactly the texts in the code and templates."""
+        import os
+        import subprocess
+        import sys
+
+        from babel.messages.pofile import read_po
+        base = os.path.dirname(os.path.abspath(__file__))
+        fresh = tmp_path / "messages.pot"
+        subprocess.run([sys.executable, "-m", "babel.messages.frontend", "extract",
+                        "-F", "babel.cfg", "--no-location", "-o", str(fresh), "."], capture_output=True,
+                       cwd=base, check=True)
+        ids = lambda path: {m.id for m in read_po(open(path, "rb")) if m.id}  # noqa: E731
+        expected = ids(fresh)
+        current = ids(os.path.join(base, "translations", "messages.pot"))
+        assert current == expected, (
+            f"new: {sorted(expected - current)}, removed: {sorted(current - expected)} — "
+            "run `pybabel extract` and `pybabel update` (see README)")
 
 
 # ─── Recalculation ────────────────────────────────────────────────────────────
