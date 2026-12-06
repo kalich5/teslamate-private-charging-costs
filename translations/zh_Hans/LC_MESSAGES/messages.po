@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_Hans\n"
@@ -80,12 +80,18 @@ msgstr "无法将配置保存到 %(path)s：%(error)s"
 msgid "Charges"
 msgstr "充电记录"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "其他地点的充电按固定价格计算。"
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "待更新的充电：%(n)s"
 
 msgid "Charging Costs"
 msgstr "充电费用"
+
+msgid "Charging elsewhere"
+msgstr "其他地点充电"
 
 msgid "Config is empty or not a mapping."
 msgstr "配置为空或无效。"
@@ -142,15 +148,35 @@ msgstr "每个价目表从其日期起生效，直到下一个开始；最早的
 msgid "Edit"
 msgstr "编辑"
 
+msgid "Elsewhere"
+msgstr "其他地点"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "其他地点 (AC)：%(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "结束"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "请按 YYYY-MM-DD 格式输入两个日期。"
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "请按 YYYY-MM-DD 格式输入日期。"
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "错误：%(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK 必须包含 'price'，可选 'valid_from'。"
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "每 kWh 固定价格 (%(currency)s)"
+
+msgid "For charges from"
+msgstr "适用于此日期之后的充电"
 
 msgid "From"
 msgstr "从"
@@ -411,6 +437,9 @@ msgstr "电价时间为此时区的本地时间，夏令时会自动处理。"
 msgid "TeslaMate database"
 msgstr "TeslaMate 数据库"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "固定价格必须是 ≥ 0 的数字。"
+
 msgid "The start date must not be after the end date."
 msgstr "开始日期不能晚于结束日期。"
 
@@ -444,6 +473,12 @@ msgstr "未知时区“%(tz)s”。"
 msgid "Updated: %(n)s"
 msgstr "已更新：%(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr "用于在您所有地点之外、尚无费用的交流充电（例如在朋友家或单位）。直流快充（Supercharger、Ionity…）从不计价，其费用由运营商提供。价格留空即关闭；日期留空则包括所有更早的充电。"
+
 msgid "User"
 msgstr "用户"
 
@@ -456,8 +491,15 @@ msgstr "Web应用程序"
 msgid "Write costs to TeslaMate now?"
 msgstr "现在将费用写入 TeslaMate 吗？"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "适用于 %(date)s 之后的充电"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "包括在 TeslaMate 中输入的费用和之前计算的费用。请先查看预览。"
+
+msgid "off"
+msgstr "关闭"
 
 msgid "pending"
 msgstr "待处理"

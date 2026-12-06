@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -82,12 +82,18 @@ msgstr "A beállítás nem menthető ide: %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Töltések"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "A máshol történt töltések átalányárat kapnak."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Frissítendő töltések: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Töltési költségek"
+
+msgid "Charging elsewhere"
+msgstr "Töltés máshol"
 
 msgid "Config is empty or not a mapping."
 msgstr "A beállítás üres vagy érvénytelen."
@@ -146,15 +152,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Szerkesztés"
 
+msgid "Elsewhere"
+msgstr "Máshol"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Máshol (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Vége"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Mindkét dátumot ÉÉÉÉ-HH-NN formában adja meg."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "A dátumot ÉÉÉÉ-HH-NN formában adja meg."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Hibák: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "A FALLBACK szakasznak tartalmaznia kell a 'price' és opcionálisan a 'valid_from' kulcsot."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Átalányár kWh-nként (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Töltésekre ettől:"
 
 msgid "From"
 msgstr "Ettől"
@@ -427,6 +453,9 @@ msgstr ""
 msgid "TeslaMate database"
 msgstr "TeslaMate-adatbázis"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Az átalányárnak ≥ 0 számnak kell lennie."
+
 msgid "The start date must not be after the end date."
 msgstr "A kezdő dátum nem lehet a záró dátum után."
 
@@ -462,6 +491,16 @@ msgstr "Ismeretlen időzóna: „%(tz)s”."
 msgid "Updated: %(n)s"
 msgstr "Frissítve: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Az összes helyszínén kívüli, költség nélküli AC töltésekre vonatkozik (pl. barátoknál vagy a "
+"munkahelyen). A DC gyorstöltést (Supercharger, Ionity…) sosem árazza, annak költségét az "
+"üzemeltető adja. Hagyja üresen az árat a kikapcsoláshoz; hagyja üresen a dátumot, hogy minden "
+"régebbi töltés is beletartozzon."
+
 msgid "User"
 msgstr "Felhasználó"
 
@@ -474,10 +513,17 @@ msgstr "Webalkalmazás"
 msgid "Write costs to TeslaMate now?"
 msgstr "Beírja most a költségeket a TeslaMate-be?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "töltésekre ettől: %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr ""
 "beleértve a TeslaMate-ben megadott és a korábban kiszámított költségeket is. Először nézze meg az"
 " előnézetet."
+
+msgid "off"
+msgstr "ki"
 
 msgid "pending"
 msgstr "függőben"

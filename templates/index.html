@@ -45,13 +45,21 @@
     </tbody>
   </table>
 </div>
-{% else %}
+{% elif not fallback %}
   <p class="has-text-grey mb-5">{{ _('No locations yet. Add your home (or any private charger) and its electricity tariff.') }}</p>
+{% endif %}
+
+{% if fallback %}
+<p class="is-size-7 has-text-grey">
+  {{ _('Elsewhere (AC): %(price)s %(currency)s/kWh', price=fallback.price, currency=config.BASE_CURRENCY) }}{% if fallback.valid_from %} · {{ _('for charges from %(date)s', date=fallback.valid_from.isoformat()) }}{% endif %}
+  · <a href="{{ url_for('ui.settings') }}">{{ _('Edit') }}</a>
+</p>
 {% endif %}
 
 <h2 class="title is-5 mt-6">{{ _('Charging Costs') }}</h2>
 <p class="mb-2">
   {{ _('Calculates the cost of every finished charge at your locations that has no cost yet. Existing costs are never changed.') }}
+  {% if fallback %}{{ _('Charges elsewhere get the flat rate.') }}{% endif %}
   {% if config.SCHEDULE_HOURS %}{{ _('Runs automatically every %(hours)s h.', hours=config.SCHEDULE_HOURS) }}{% if next_run %} {{ _('Next run: %(time)s', time=next_run|dt(config.TIMEZONE)) }}{% endif %}
   {% else %}{{ _('Automatic runs are off.') }}{% endif %}
 </p>
@@ -63,8 +71,8 @@
 {% endif %}
 <form method="post" action="{{ url_for('ui.run') }}" class="buttons">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <button class="button" name="mode" value="preview" {{ 'disabled' if not locations }}>{{ _('Preview') }}</button>
-  <button class="button is-info" name="mode" value="write" {{ 'disabled' if not locations }}
+  <button class="button" name="mode" value="preview" {{ 'disabled' if not (locations or fallback) }}>{{ _('Preview') }}</button>
+  <button class="button is-info" name="mode" value="write" {{ 'disabled' if not (locations or fallback) }}
           onclick="return confirm({{ _('Write costs to TeslaMate now?')|tojson|forceescape }})">{{ _('Calculate and save') }}</button>
 </form>
 {% endblock %}

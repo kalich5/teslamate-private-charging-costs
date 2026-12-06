@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import psycopg2
 import yaml
@@ -71,7 +72,9 @@ SELECT
     p.longitude,
     cp.charge_energy_added,
     cp.charge_energy_used,
-    cp.cost
+    cp.cost,
+    EXISTS (SELECT 1 FROM charges c
+            WHERE c.charging_process_id = cp.id AND c.fast_charger_present) AS fast
 FROM charging_processes cp
 LEFT JOIN positions p ON p.id = cp.position_id
 WHERE {condition}
@@ -183,6 +186,50 @@ class ConfigError(ValueError):
     """Raised when config.yaml is incomplete or invalid."""
 
 
+def prepare_fallback(fallback) -> dict | None:
+    """
+    Validate the optional ``FALLBACK`` section: a flat price per kWh (in
+    BASE_CURRENCY) for AC charges outside every location, optionally only
+    from ``valid_from`` (local date) on.  Returns ``None`` when it is off.
+    """
+    if not fallback:
+        return None
+    if not isinstance(fallback, dict):
+        raise ConfigError(_("FALLBACK must be a mapping with 'price' and optionally 'valid_from'."))
+    try:
+        price = float(str(fallback.get("price")).replace(",", "."))
+    except ValueError:
+        price = -1
+    if not price >= 0:
+        raise ConfigError(_("The flat rate must be a number ≥ 0."))
+    valid_from = fallback.get("valid_from")
+    if valid_from and not isinstance(valid_from, date):
+        try:
+            valid_from = date.fromisoformat(str(valid_from))
+        except ValueError:
+            raise ConfigError(_("Enter the date as YYYY-MM-DD.")) from None
+    return {"price": price, "valid_from": valid_from or None}
+
+
+def fallback_cost(session, fallback: dict, tz_name: str | None):
+    """
+    Flat-rate cost of a session outside every location, or ``None`` if the
+    flat rate does not apply to it.
+
+    DC fast charges are never priced: their real cost comes from the
+    operator (e.g. Tesla Supercharger costs add-on) and a flat rate written
+    first would block that import.
+    """
+    if session.get("fast") or not session.get("kwh"):
+        return None
+    start = as_utc(session["start_date"])
+    if fallback["valid_from"]:
+        local_day = start.astimezone(ZoneInfo(tz_name or "UTC")).date()
+        if local_day < fallback["valid_from"]:
+            return None
+    return session["kwh"] * fallback["price"]
+
+
 def prepare_config(config: dict) -> dict:
     """
     Validate *config* and fill in derived values (per-location timezone).
@@ -191,15 +238,17 @@ def prepare_config(config: dict) -> dict:
     """
     if not isinstance(config, dict):
         raise ConfigError(_("Config is empty or not a mapping."))
-    for key in ("BASE_CURRENCY", "LOCATIONS"):
-        if not config.get(key):
-            raise ConfigError(_("Missing '%(key)s'.", key=key))
+    if not config.get("BASE_CURRENCY"):
+        raise ConfigError(_("Missing '%(key)s'.", key="BASE_CURRENCY"))
+    fallback = prepare_fallback(config.get("FALLBACK"))
+    if not config.get("LOCATIONS") and not fallback:
+        raise ConfigError(_("Missing '%(key)s'.", key="LOCATIONS"))
 
     # Tariff times are local wall-clock times.  Each location may override the
     # global TIMEZONE (e.g. a cottage abroad).
     default_tz = config.get("TIMEZONE")
     locations = []
-    for loc in config["LOCATIONS"]:
+    for loc in config.get("LOCATIONS") or []:
         loc = {**loc}
         loc["timezone"] = loc.get("timezone") or default_tz
         if not loc["timezone"]:
@@ -218,7 +267,7 @@ def prepare_config(config: dict) -> dict:
     if len(set(names)) != len(names):
         raise ConfigError(_("Location names must be unique."))
 
-    return {**config, "LOCATIONS": locations}
+    return {**config, "LOCATIONS": locations, "FALLBACK": fallback}
 
 
 def recalculation_range(location: dict, date_from: date, date_to: date) -> tuple:
@@ -252,6 +301,8 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
     """
     locations = config["LOCATIONS"]
     base_currency = config["BASE_CURRENCY"]
+    # Recalculation is per location; the flat rate never overwrites costs.
+    fallback = None if recalculate else config.get("FALLBACK")
     db_cfg = db_settings(config.get("DATABASE"))
 
     query, params = FETCH_QUERY, ()
@@ -269,6 +320,9 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
              db_cfg["user"], db_cfg["host"], db_cfg["port"], db_cfg["dbname"])
     log.info("  Currency:  %s", base_currency)
     log.info("  Locations: %s", ", ".join(f'{loc["name"]} ({loc["timezone"]})' for loc in locations))
+    if fallback:
+        log.info("  Flat rate: %s %s/kWh elsewhere (AC only)%s", fallback["price"], base_currency,
+                 f', from {fallback["valid_from"]}' if fallback["valid_from"] else "")
     if recalculate:
         log.info("  Recalculate: %s, %s – %s (overwrites existing costs)", recalculate["location"],
                  recalculate["date_from"], recalculate["date_to"])
@@ -297,7 +351,7 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
             log.info("Found %d charging session(s) with missing cost.", len(rows))
 
         for row in rows:
-            tm_id, start, end, lat, lon, added, used, old_cost = row
+            tm_id, start, end, lat, lon, added, used, old_cost, fast = row
 
             session = {
                 "id":         tm_id,
@@ -306,12 +360,19 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
                 "latitude":   to_float(lat),
                 "longitude":  to_float(lon),
                 "kwh":        billed_energy(added, used),
+                "fast":       bool(fast),
             }
             entry = {"id": tm_id, "start": start, "location": None, "kwh": session["kwh"],
-                     "cost": None, "old_cost": to_float(old_cost), "status": None, "error": None}
+                     "cost": None, "old_cost": to_float(old_cost), "status": None, "error": None,
+                     "fallback": False}
 
             try:
-                result = process_session(session, locations, base_currency, load_samples)
+                if fallback and not find_location(session["latitude"], session["longitude"], locations):
+                    cost = fallback_cost(session, fallback, config.get("TIMEZONE"))
+                    result = None if cost is None else (cost, None)
+                    entry["fallback"] = result is not None
+                else:
+                    result = process_session(session, locations, base_currency, load_samples)
             except Exception as e:
                 log.error("Session %s: unexpected error — %s", tm_id, e)
                 summary["errors"] += 1
@@ -329,7 +390,8 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
             entry.update(location=location_name, cost=cost)
 
             if dry_run:
-                log.info("  DRY-RUN  Session %s @ %s -> %.4f %s", tm_id, location_name, cost, base_currency)
+                log.info("  DRY-RUN  Session %s @ %s -> %.4f %s", tm_id, location_name or "flat rate", cost,
+                         base_currency)
                 summary["updated"] += 1
                 entry["status"] = "preview"
                 summary["sessions"].append(entry)
@@ -340,7 +402,8 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
                 # Commit immediately after each successful update so that a DB error
                 # on a later row cannot roll back costs that have already been written.
                 conn.commit()
-                log.info("  UPDATED  Session %s @ %s -> %.4f %s", tm_id, location_name, cost, base_currency)
+                log.info("  UPDATED  Session %s @ %s -> %.4f %s", tm_id, location_name or "flat rate", cost,
+                         base_currency)
                 summary["updated"] += 1
                 entry["status"] = "updated"
             except Exception as e:

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -80,12 +80,18 @@ msgstr "設定を %(path)s に保存できません: %(error)s"
 msgid "Charges"
 msgstr "充電履歴"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "その他の場所での充電には定額料金が適用されます。"
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "更新される充電: %(n)s"
 
 msgid "Charging Costs"
 msgstr "充電費用"
+
+msgid "Charging elsewhere"
+msgstr "その他の場所での充電"
 
 msgid "Config is empty or not a mapping."
 msgstr "設定が空か、無効です。"
@@ -142,15 +148,35 @@ msgstr "各料金表は、その日付から次の料金表が始まるまで適
 msgid "Edit"
 msgstr "編集"
 
+msgid "Elsewhere"
+msgstr "その他の場所"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "その他の場所 (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "終了"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "両方の日付を YYYY-MM-DD 形式で入力してください。"
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "日付は YYYY-MM-DD 形式で入力してください。"
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "エラー: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK には 'price' と、必要に応じて 'valid_from' を指定してください。"
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "kWh あたりの定額料金 (%(currency)s)"
+
+msgid "For charges from"
+msgstr "対象の充電開始日"
 
 msgid "From"
 msgstr "開始"
@@ -411,6 +437,9 @@ msgstr "料金の時刻はこのタイムゾーンの現地時刻です。夏時
 msgid "TeslaMate database"
 msgstr "TeslaMate データベース"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "定額料金は 0 以上の数値にしてください。"
+
 msgid "The start date must not be after the end date."
 msgstr "開始日は終了日より後にできません。"
 
@@ -446,6 +475,14 @@ msgstr "不明なタイムゾーン「%(tz)s」。"
 msgid "Updated: %(n)s"
 msgstr "更新: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"すべての場所の外で行われ、費用が未設定の AC 充電に使用されます（友人宅や職場など）。DC "
+"急速充電（Supercharger、Ionity…）は計算されず、費用は事業者から取得されます。価格を空欄にすると無効になります。日付を空欄にすると過去のすべての充電が対象になります。"
+
 msgid "User"
 msgstr "ユーザー"
 
@@ -458,8 +495,15 @@ msgstr "ウェブアプリ"
 msgid "Write costs to TeslaMate now?"
 msgstr "今すぐ費用を TeslaMate に書き込みますか？"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "%(date)s 以降の充電"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "TeslaMate で入力した費用や以前に計算した費用も含まれます。まずプレビューを確認してください。"
+
+msgid "off"
+msgstr "オフ"
 
 msgid "pending"
 msgstr "保留中"

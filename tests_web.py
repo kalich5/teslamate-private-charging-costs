@@ -444,9 +444,9 @@ class RecalcDB:
 class TestRecalculation:
     from datetime import datetime as _dt
     SESSIONS = [
-        # id, start (UTC), end, lat, lon, added, used, cost
-        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 99.0),
-        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0),  # elsewhere
+        # id, start (UTC), end, lat, lon, added, used, cost, fast (DC)
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 99.0, False),
+        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0, False),  # elsewhere
     ]
 
     @pytest.fixture
@@ -491,6 +491,62 @@ class TestRecalculation:
                                             "recalc_location": "Home",
                                             "recalc_from": "2024-04-01", "recalc_to": "2024-03-01"})
         assert resp.status_code == 400
+
+
+class TestFallback:
+    from datetime import datetime as _dt
+    SESSIONS = [
+        # id, start (UTC), end, lat, lon, added, used, cost, fast (DC)
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, None, False),
+        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 6.0, None, False),
+        (3, _dt(2024, 3, 3, 10), _dt(2024, 3, 3, 11), 49.4000, 15.2000, 40.0, 42.0, None, True),
+        (4, _dt(2024, 2, 3, 10), _dt(2024, 2, 3, 11), 50.0755, 14.4378, 5.0, 5.0, None, False),
+    ]
+
+    @pytest.fixture
+    def setup(self, tmp_path):
+        db = RecalcDB(self.SESSIONS)
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc",
+                         password="", db_connector=db)
+        client = app.test_client()
+        token = csrf(client, "/pc/")
+        assert client.post("/pc/location/new", data=location_form(token)).status_code == 302
+        return client, token, db, tmp_path / "config.yaml"
+
+    def save(self, client, token, price, valid_from=""):
+        return client.post("/pc/settings", data={
+            "csrf_token": token, "base_currency": "CZK", "timezone": "Europe/Prague",
+            "schedule_hours": "0", "fallback_price": price, "fallback_from": valid_from})
+
+    def test_save_and_switch_off(self, setup):
+        client, token, _db, path = setup
+        assert self.save(client, token, "6,5", "2024-03-01").status_code == 302
+        assert yaml.safe_load(path.read_text())["FALLBACK"] == {"price": 6.5, "valid_from": "2024-03-01"}
+        html = client.get("/pc/").get_data(as_text=True)
+        assert "6.5 CZK/kWh" in html and "2024-03-01" in html
+        assert self.save(client, token, "").status_code == 302
+        assert "FALLBACK" not in yaml.safe_load(path.read_text())
+
+    def test_invalid_price(self, setup):
+        client, token, _db, path = setup
+        resp = self.save(client, token, "-3")
+        assert resp.status_code == 400 and "≥ 0" in resp.get_data(as_text=True)
+        assert "FALLBACK" not in yaml.safe_load(path.read_text())
+
+    def test_run_prices_ac_elsewhere_but_not_dc(self, setup):
+        client, token, db, _path = setup
+        self.save(client, token, "6", "2024-03-01")
+        html = client.post("/pc/run", data={"csrf_token": token, "mode": "write"}).get_data(as_text=True)
+        assert "Elsewhere" in html
+        # 1: at Home (Fri 11:00 CET, 7.5); 2: elsewhere 6 kWh × 6; 3: DC skipped; 4: before valid_from
+        assert sorted(db.updates, key=lambda u: u[1]) == [(75.0, 1), (36.0, 2)]
+
+    def test_recalculation_ignores_the_flat_rate(self, setup):
+        client, token, db, _path = setup
+        self.save(client, token, "6")
+        client.post("/pc/run", data={"csrf_token": token, "mode": "write", "recalc_location": "Home",
+                                     "recalc_from": "2024-01-01", "recalc_to": "2024-12-31"})
+        assert db.updates == [(75.0, 1)]
 
 
 def test_unwritable_config_shows_error(tmp_path):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: th\n"
@@ -82,12 +82,18 @@ msgstr "ไม่สามารถบันทึกการตั้งค่
 msgid "Charges"
 msgstr "การชาร์จ"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "การชาร์จที่อื่นจะใช้ราคาคงที่"
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "การชาร์จที่จะอัปเดต: %(n)s"
 
 msgid "Charging Costs"
 msgstr "ค่าใช้จ่ายในการชาร์จ"
+
+msgid "Charging elsewhere"
+msgstr "การชาร์จที่อื่น"
 
 msgid "Config is empty or not a mapping."
 msgstr "การตั้งค่าว่างเปล่าหรือไม่ถูกต้อง"
@@ -147,15 +153,35 @@ msgstr ""
 msgid "Edit"
 msgstr "แก้ไข"
 
+msgid "Elsewhere"
+msgstr "ที่อื่น"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "ที่อื่น (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "สิ้นสุด"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "ป้อนวันที่ทั้งสองในรูปแบบ YYYY-MM-DD"
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "กรอกวันที่ในรูปแบบ YYYY-MM-DD"
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "ข้อผิดพลาด: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK ต้องมี 'price' และ 'valid_from' (ไม่บังคับ)"
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "ราคาคงที่ต่อ kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "สำหรับการชาร์จตั้งแต่"
 
 msgid "From"
 msgstr "ตั้งแต่"
@@ -420,6 +446,9 @@ msgstr "เวลาของอัตราค่าไฟเป็นเวล
 msgid "TeslaMate database"
 msgstr "ฐานข้อมูล TeslaMate"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "ราคาคงที่ต้องเป็นตัวเลข ≥ 0"
+
 msgid "The start date must not be after the end date."
 msgstr "วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด"
 
@@ -455,6 +484,15 @@ msgstr "ไม่รู้จักเขตเวลา '%(tz)s'"
 msgid "Updated: %(n)s"
 msgstr "อัปเดตแล้ว: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"ใช้กับการชาร์จ AC นอกสถานที่ทั้งหมดของคุณที่ยังไม่มีค่าใช้จ่าย (เช่น ที่บ้านเพื่อนหรือที่ทำงาน) "
+"การชาร์จเร็ว DC (Supercharger, Ionity…) จะไม่ถูกคำนวณ ค่าใช้จ่ายมาจากผู้ให้บริการ "
+"เว้นราคาว่างไว้เพื่อปิด เว้นวันที่ว่างไว้เพื่อรวมการชาร์จที่เก่ากว่าทั้งหมด"
+
 msgid "User"
 msgstr "ผู้ใช้"
 
@@ -467,8 +505,15 @@ msgstr "เว็บแอป"
 msgid "Write costs to TeslaMate now?"
 msgstr "บันทึกค่าใช้จ่ายลงใน TeslaMate ตอนนี้หรือไม่?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "สำหรับการชาร์จตั้งแต่ %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "รวมถึงค่าใช้จ่ายที่ป้อนใน TeslaMate และที่คำนวณไว้ก่อนหน้า โปรดตรวจสอบตัวอย่างก่อน"
+
+msgid "off"
+msgstr "ปิด"
 
 msgid "pending"
 msgstr "รอดำเนินการ"

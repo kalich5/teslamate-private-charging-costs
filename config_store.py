@@ -7,7 +7,7 @@ import tempfile
 import yaml
 
 # Order in which top-level keys are written, so the file stays readable.
-_KEY_ORDER = ("BASE_CURRENCY", "TIMEZONE", "SCHEDULE_HOURS", "DATABASE", "LOCATIONS")
+_KEY_ORDER = ("BASE_CURRENCY", "TIMEZONE", "SCHEDULE_HOURS", "FALLBACK", "DATABASE", "LOCATIONS")
 _LOCATION_KEY_ORDER = ("name", "lat", "lon", "radius_m", "currency", "timezone", "tariffs")
 _PRICE_LIST_KEY_ORDER = ("valid_from", "weekday", "weekend")
 

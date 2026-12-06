@@ -408,6 +408,60 @@ class TestBilledEnergy:
         assert billed_energy(Decimal("10.00"), Decimal("9.00")) == pytest.approx(10.0)
 
 
+class TestFallback:
+    START = datetime(2025, 3, 31, 22, 30)   # naive UTC = 1 April 00:30 in Prague
+
+    def session(self, **kw):
+        return {"start_date": self.START, "kwh": 10.0, "fast": False, **kw}
+
+    def test_off_when_missing_or_empty(self):
+        from importer import prepare_fallback
+        assert prepare_fallback(None) is None
+        assert prepare_fallback({}) is None
+
+    def test_parses_price_and_date(self):
+        from datetime import date
+
+        from importer import prepare_fallback
+        assert prepare_fallback({"price": "6,5", "valid_from": "2025-04-01"}) == {
+            "price": 6.5, "valid_from": date(2025, 4, 1)}
+        assert prepare_fallback({"price": 0}) == {"price": 0.0, "valid_from": None}
+
+    @pytest.mark.parametrize("value", [
+        {"price": -1}, {"price": "abc"}, {"price": None}, {"price": "nan"},
+        {"price": 5, "valid_from": "1.4.2025"}, "6.5"])
+    def test_invalid(self, value):
+        from importer import ConfigError, prepare_fallback
+        with pytest.raises(ConfigError):
+            prepare_fallback(value)
+
+    def test_cost(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5})
+        assert fallback_cost(self.session(), fb, "Europe/Prague") == pytest.approx(65.0)
+
+    def test_dc_fast_charging_is_never_priced(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5})
+        assert fallback_cost(self.session(fast=True), fb, "Europe/Prague") is None
+
+    def test_valid_from_uses_local_date(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5, "valid_from": "2025-04-01"})
+        assert fallback_cost(self.session(), fb, "Europe/Prague") == pytest.approx(65.0)
+        assert fallback_cost(self.session(), fb, "UTC") is None   # still 31 March in UTC
+
+    def test_config_with_only_a_fallback_is_valid(self):
+        from importer import prepare_config
+        cfg = prepare_config({"BASE_CURRENCY": "CZK", "LOCATIONS": [], "FALLBACK": {"price": 6}})
+        assert cfg["FALLBACK"]["price"] == 6.0
+
+    def test_config_without_locations_and_fallback_is_invalid(self):
+        from importer import ConfigError, prepare_config
+        with pytest.raises(ConfigError):
+            prepare_config({"BASE_CURRENCY": "CZK", "LOCATIONS": []})
+
+
 class TestDbSettings:
     def test_defaults(self):
         from importer import db_settings
