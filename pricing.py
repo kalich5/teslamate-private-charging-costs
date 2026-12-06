@@ -265,9 +265,24 @@ def calculate_cost_profile(segments: list, location: dict) -> float:
     Raises:
         TariffGapError: if any part of the profile has no matching tariff.
     """
+    return round(cost_breakdown(segments, location)["cost"], 4)
+
+
+def cost_breakdown(segments: list, location: dict) -> dict:
+    """
+    Price an energy profile (see :func:`calculate_cost_profile`) and compare it
+    with charging the same energy at the cheapest price of each day.
+
+    Returns ``{"cost", "kwh", "cheapest_cost", "cheap_kwh"}``: the real cost,
+    the energy, the cost if every kWh had been charged in the cheapest block of
+    its day's tariff, and the energy that was charged in that cheapest block.
+
+    Raises:
+        TariffGapError: if any part of the profile has no matching tariff.
+    """
     tz = location_zone(location)
     periods = tariff_periods(location)
-    cost = 0.0
+    result = {"cost": 0.0, "kwh": 0.0, "cheapest_cost": 0.0, "cheap_kwh": 0.0}
     gap_minutes = 0.0
 
     for start, end, kwh in segments:
@@ -292,7 +307,13 @@ def calculate_cost_profile(segments: list, location: dict) -> float:
             if tariff is None:
                 gap_minutes += step_s / 60
             else:
-                cost += kwh_per_s * step_s * tariff["price"]
+                energy = kwh_per_s * step_s
+                cheapest = min(b["price"] for b in blocks)
+                result["cost"] += energy * tariff["price"]
+                result["kwh"] += energy
+                result["cheapest_cost"] += energy * cheapest
+                if tariff["price"] <= cheapest:
+                    result["cheap_kwh"] += energy
 
             current = step_end
 
@@ -303,4 +324,4 @@ def calculate_cost_profile(segments: list, location: dict) -> float:
             "tariff. Check your tariff config for gaps."
         )
 
-    return round(cost, 4)
+    return result

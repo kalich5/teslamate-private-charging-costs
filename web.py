@@ -47,6 +47,7 @@ from geo import find_location
 from i18n import _
 from importer import (
     ConfigError,
+    analyze_savings,
     billed_energy,
     db_connect,
     db_settings,
@@ -531,6 +532,39 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
             return render_location(removed, index, str(e))
         flash(_("Location '%(name)s' deleted.", name=removed["name"]))
         return redirect(url_for("ui.index"))
+
+    @bp.route("/savings")
+    def savings():
+        cfg = load_config()
+        names = [loc.get("name") for loc in cfg.get("LOCATIONS", [])]
+        today = date.today()
+        try:
+            date_from = parse_date(request.args.get("from") or
+                                   (today.replace(day=1) - timedelta(days=334)).replace(day=1).isoformat())
+            date_to = parse_date(request.args.get("to") or today.isoformat())
+        except ValueError:
+            abort(400, _("Enter both dates as YYYY-MM-DD."))
+        if date_from > date_to:
+            abort(400, _("The start date must not be after the end date."))
+        name = request.args.get("location") or (names[0] if names else None)
+        if name and name not in names:
+            abort(404)
+
+        result, error = None, None
+        if name:
+            try:
+                prepared = prepare_config(cfg)
+                conn = connect()
+                try:
+                    result = analyze_savings(prepared, name, date_from, date_to, conn)
+                finally:
+                    conn.close()
+            except ConfigError as e:
+                error = _("Invalid configuration: %(error)s", error=e)
+            except Exception as e:
+                error = _("Cannot read sessions from the TeslaMate database: %(error)s", error=e)
+        return render_template("savings.html", config=cfg, names=names, location=name,
+                               date_from=date_from, date_to=date_to, result=result, error=error)
 
     @bp.route("/settings", methods=["GET", "POST"])
     def settings():

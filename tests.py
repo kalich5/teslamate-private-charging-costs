@@ -212,6 +212,40 @@ class TestCalculateCost:
             calculate_cost(self._utc(2026, 4, 13, 5, 0), self._utc(2026, 4, 13, 8, 0), 1.0, loc)
 
 
+class TestCostBreakdown:
+    """WEEKDAY_TARIFFS: 4.0 (00–06, 12–15) / 7.5 (06–12, 15–24); weekend 4.0 all day."""
+
+    def utc(self, *args):
+        return datetime(*args, tzinfo=timezone.utc)
+
+    def test_charging_in_cheapest_block(self):
+        from pricing import cost_breakdown
+        # Monday 2026-04-13, 01:00–03:00: all at 4.0
+        b = cost_breakdown([(self.utc(2026, 4, 13, 1), self.utc(2026, 4, 13, 3), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 40.0, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 10.0})
+
+    def test_charging_across_peak_and_off_peak(self):
+        from pricing import cost_breakdown
+        # Monday 05:00–07:00: 5 kWh at 4.0 + 5 kWh at 7.5
+        b = cost_breakdown([(self.utc(2026, 4, 13, 5), self.utc(2026, 4, 13, 7), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 57.5, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 5.0})
+
+    def test_weekend_uses_its_own_cheapest_price(self):
+        from pricing import cost_breakdown
+        weekend = [{"from": "00:00", "to": "12:00", "price": 3.0},
+                   {"from": "12:00", "to": "24:00", "price": 5.0}]
+        loc = {**LOCATION, "tariffs": prices(WEEKDAY_TARIFFS, weekend)}
+        # Saturday 2026-04-18 12:00–14:00 at 5.0, cheapest that day 3.0
+        b = cost_breakdown([(self.utc(2026, 4, 18, 12), self.utc(2026, 4, 18, 14), 2)], loc)
+        assert b == pytest.approx({"cost": 10.0, "kwh": 2.0, "cheapest_cost": 6.0, "cheap_kwh": 0.0})
+
+    def test_matches_calculate_cost(self):
+        from pricing import cost_breakdown
+        start, end = self.utc(2026, 4, 13, 11, 7), self.utc(2026, 4, 13, 16, 41)
+        assert cost_breakdown([(start, end, 13.3)], LOCATION)["cost"] == pytest.approx(
+            calculate_cost(start, end, 13.3, LOCATION), abs=1e-4)
+
+
 class TestPriceLists:
     """tariffs is a list of price lists valid from a local date."""
     OLD = [{"from": "00:00", "to": "24:00", "price": 4.0}]
@@ -535,3 +569,44 @@ class TestFx:
         process_session(session, [loc], "CHF")
         assert {url for url, _ in fake_fx} == {"https://api.frankfurter.dev/v1/2026-01-13"}
 
+
+
+class TestGrafanaDashboard:
+    """grafana/charging-costs.json — structure; its SQL runs in tests_integration.py."""
+
+    @pytest.fixture
+    def dashboard(self):
+        import json
+        import os
+        with open(os.path.join(os.path.dirname(__file__), "grafana", "charging-costs.json")) as f:
+            return json.load(f)
+
+    def test_uses_teslamate_datasource(self, dashboard):
+        for panel in dashboard["panels"]:
+            assert panel["datasource"]["uid"] == "TeslaMate", panel["title"]
+            for target in panel["targets"]:
+                assert target["datasource"]["uid"] == "TeslaMate"
+                assert target["rawSql"].strip()
+
+    def test_variables_are_defined(self, dashboard):
+        import re
+        defined = {v["name"] for v in dashboard["templating"]["list"]}
+        text = " ".join([p["title"] for p in dashboard["panels"]]
+                        + [t["rawSql"] for p in dashboard["panels"] for t in p["targets"]])
+        used = set(re.findall(r"\$(?!__)(\w+)", text))
+        assert used <= defined, used - defined
+
+    def test_titles_are_unique(self, dashboard):
+        titles = [p["title"] for p in dashboard["panels"]]
+        assert len(titles) == len(set(titles))
+
+    def test_layout(self, dashboard):
+        ids = [p["id"] for p in dashboard["panels"]]
+        assert len(ids) == len(set(ids))
+        cells = set()
+        for p in dashboard["panels"]:
+            g = p["gridPos"]
+            assert g["x"] + g["w"] <= 24, p["title"]
+            new = {(x, y) for x in range(g["x"], g["x"] + g["w"]) for y in range(g["y"], g["y"] + g["h"])}
+            assert not cells & new, f"{p['title']} overlaps another panel"
+            cells |= new

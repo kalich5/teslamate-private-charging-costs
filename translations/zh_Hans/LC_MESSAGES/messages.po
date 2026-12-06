@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_Hans\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s：“%(price)s”不是有效的价格。"
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s：“%(value)s”不是有效的数字。"
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s 的电量以最低价格充入。"
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = 仅在点击“计算并保存”时运行。"
 
@@ -44,6 +48,9 @@ msgstr "添加时段"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "另一个任务正在运行，请稍后再试。"
+
+msgid "At the cheapest price"
+msgstr "最低价格"
 
 msgid "Automatic runs are off."
 msgstr "自动运行已关闭。"
@@ -89,6 +96,12 @@ msgstr "待更新的充电：%(n)s"
 
 msgid "Charging Costs"
 msgstr "充电费用"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "如果全部以最低价格充电，费用将是 %(cheapest)s 而不是 %(cost)s — 少 %(saving)s。"
 
 msgid "Charging elsewhere"
 msgstr "其他地点充电"
@@ -186,6 +199,12 @@ msgstr "收藏点"
 
 msgid "Host"
 msgstr "主机"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr "以当天最低价格充入的电量占比，以及若全部按该价格充电可节省多少。根据该地点交流充电的价目表计算。"
 
 msgid "Interval must be a number ≥ 0."
 msgstr "间隔必须是 ≥ 0 的数字。"
@@ -310,6 +329,9 @@ msgstr "缺少“%(key)s”。"
 msgid "Monday – Friday"
 msgstr "周一至周五"
 
+msgid "Month"
+msgstr "月份"
+
 msgid "Name"
 msgstr "名字"
 
@@ -325,6 +347,9 @@ msgstr "从某日期起的新价目表"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "下次运行：%(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "所选时间段内此地点没有充电。"
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMate 中没有收藏点"
@@ -351,6 +376,9 @@ msgstr "每度电"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "选择一个 TeslaMate 收藏点以填入名称、坐标和半径。"
+
+msgid "Possible saving"
+msgstr "可节省"
 
 msgid "Preview"
 msgstr "预览"
@@ -418,6 +446,9 @@ msgstr "保存"
 msgid "Save these costs"
 msgstr "保存这些费用"
 
+msgid "Savings"
+msgstr "节省"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "与 TeslaMate 一样通过环境变量（%(vars)s）设置。"
@@ -427,6 +458,9 @@ msgstr "设置"
 
 msgid "Settings saved."
 msgstr "设置已保存。"
+
+msgid "Show"
+msgstr "显示"
 
 msgid "Start"
 msgstr "开始"
@@ -453,6 +487,9 @@ msgstr "时间为 24 小时制（HH:MM）；最后一个时段结束于 24:00。
 
 msgid "To"
 msgstr "至"
+
+msgid "Total"
+msgstr "合计"
 
 msgid "Unavailable"
 msgstr "不可用"

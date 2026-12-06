@@ -549,6 +549,58 @@ class TestFallback:
         assert db.updates == [(75.0, 1)]
 
 
+class TestSavings:
+    from datetime import datetime as _dt
+    SESSIONS = [
+        # Fri 2024-03-01 10:00–11:00 UTC = 11–12 CET, peak 7.5
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 75.0, False),
+        # Fri 2024-03-01 23:00 – Sat 01:00 UTC = 00–02 CET Sat, weekend (same as weekday) off-peak 4
+        (2, _dt(2024, 3, 1, 23), _dt(2024, 3, 2, 1), 49.1951, 16.6068, 20.0, 20.0, 80.0, False),
+        # April, at home, off-peak
+        (3, _dt(2024, 4, 2, 1), _dt(2024, 4, 2, 3), 49.1951, 16.6068, 8.0, 8.0, None, False),
+        # elsewhere, and DC at home: not counted
+        (4, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0, False),
+        (5, _dt(2024, 3, 3, 10), _dt(2024, 3, 3, 11), 49.1951, 16.6068, 30.0, 30.0, None, True),
+    ]
+
+    @pytest.fixture
+    def client(self, tmp_path):
+        db = RecalcDB(self.SESSIONS)
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc",
+                         password="", db_connector=db)
+        client = app.test_client()
+        token = csrf(client, "/pc/")
+        assert client.post("/pc/location/new", data=location_form(token)).status_code == 302
+        return client
+
+    def test_months_and_total(self, client):
+        html = client.get("/pc/savings?location=Home&from=2024-03-01&to=2024-04-30").get_data(as_text=True)
+        assert "2024-03" in html and "2024-04" in html
+        # total: 38 kWh, cost 75 + 80 + 32 = 187, cheapest 38 × 4 = 152, 28 of 38 kWh cheap
+        assert "74%" in html
+        assert "152.00 CZK" in html and "187.00 CZK" in html and "35.00 CZK" in html
+
+    def test_defaults_to_the_first_location_and_last_year(self, client):
+        from datetime import date
+        resp = client.get("/pc/savings")
+        assert resp.status_code == 200
+        html = resp.get_data(as_text=True)
+        assert "<option selected>Home</option>" in html
+        assert f'name="to" value="{date.today().isoformat()}"' in html
+        first = re.search(r'name="from" value="(\d{4}-\d{2}-\d{2})"', html).group(1)
+        assert first.endswith("-01") and 330 <= (date.today() - date.fromisoformat(first)).days <= 366
+
+    def test_without_locations(self, tmp_path):
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc", password="")
+        html = app.test_client().get("/pc/savings").get_data(as_text=True)
+        assert "No locations yet" in html
+
+    def test_bad_input(self, client):
+        assert client.get("/pc/savings?location=Nowhere").status_code == 404
+        assert client.get("/pc/savings?from=2024-05-01&to=2024-04-01").status_code == 400
+        assert client.get("/pc/savings?from=yesterday").status_code == 400
+
+
 def test_unwritable_config_shows_error(tmp_path):
     import os
     folder = tmp_path / "data"

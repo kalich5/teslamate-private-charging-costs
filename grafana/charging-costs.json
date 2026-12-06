@@ -1,0 +1,697 @@
+{
+  "title": "Charging Costs",
+  "uid": "private-charging-costs",
+  "description": "Charging costs written by teslamate-private-charging-costs (and any other cost in TeslaMate).",
+  "tags": [
+    "tesla",
+    "teslamate",
+    "charging",
+    "costs"
+  ],
+  "editable": true,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "timezone": "",
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "TeslaMate",
+      "type": "dashboards",
+      "tags": [
+        "tesla"
+      ],
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "car_id",
+        "label": "Car",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "TeslaMate"
+        },
+        "query": "SELECT name AS __text, id AS __value FROM cars ORDER BY name",
+        "definition": "SELECT name AS __text, id AS __value FROM cars ORDER BY name",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {},
+        "options": [],
+        "hide": 0,
+        "sort": 0
+      },
+      {
+        "name": "currency",
+        "label": "Currency",
+        "type": "textbox",
+        "query": "CZK",
+        "current": {
+          "text": "CZK",
+          "value": "CZK"
+        },
+        "hide": 0
+      },
+      {
+        "name": "utc_offset",
+        "label": "UTC offset (h)",
+        "type": "custom",
+        "query": "-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+        "current": {
+          "text": "1",
+          "value": "1"
+        },
+        "options": [],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cost",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COALESCE(SUM(cp.cost), 0) AS cost\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Energy",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COALESCE(SUM(GREATEST(COALESCE(cp.charge_energy_used, 0), COALESCE(cp.charge_energy_added, 0))), 0) AS kwh\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 1,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Price/kWh",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT SUM(cp.cost) / NULLIF(SUM(GREATEST(COALESCE(cp.charge_energy_used, 0), COALESCE(cp.charge_energy_added, 0))), 0) AS price\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "description": "Average price: cost divided by the energy taken from the grid (incl. charging losses)."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Per 100 km",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  (SELECT SUM(cp.cost) FROM charging_processes cp\n   WHERE $__timeFilter(cp.start_date) AND cp.car_id IN ($car_id)) /\n  NULLIF((SELECT SUM(d.distance) FROM drives d\n          WHERE $__timeFilter(d.start_date) AND d.car_id IN ($car_id)), 0) * 100 AS per_100_km"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "description": "Charging cost per 100 km: all charging costs divided by the distance driven in the time range."
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Charges",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS charges\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "No cost",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS missing\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NULL\n  AND (cp.charge_energy_added > 0 OR cp.charge_energy_used > 0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "description": "Charges without a cost: finished charges that have no cost yet — at an unknown place, or a Supercharger whose cost has not been imported."
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Cost per month by place ($currency)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT\n  date_trunc('month', cp.start_date) AS time,\n  CASE WHEN EXISTS (SELECT 1 FROM charges c WHERE c.charging_process_id = cp.id AND c.fast_charger_present) THEN 'DC' ELSE COALESCE(g.name, a.name, a.display_name, '—') END AS metric,\n  SUM(cp.cost) AS cost\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "interval": "1M",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "piechart",
+      "title": "Cost by place ($currency)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  CASE WHEN EXISTS (SELECT 1 FROM charges c WHERE c.charging_process_id = cp.id AND c.fast_charger_present) THEN 'DC' ELSE COALESCE(g.name, a.name, a.display_name, '—') END AS place,\n  SUM(cp.cost) AS cost\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL\nGROUP BY 1\nORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Price per kWh by month ($currency)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT\n  date_trunc('month', cp.start_date) AS time,\n  CASE WHEN EXISTS (SELECT 1 FROM charges c WHERE c.charging_process_id = cp.id AND c.fast_charger_present) THEN 'DC' ELSE 'AC' END AS metric,\n  SUM(cp.cost) / NULLIF(SUM(GREATEST(COALESCE(cp.charge_energy_used, 0), COALESCE(cp.charge_energy_added, 0))), 0) AS price\nFROM charging_processes cp\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\n  AND cp.cost IS NOT NULL\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ],
+      "interval": "1M",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 6,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Energy by hour of day (kWh, UTC offset: $utc_offset h)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  lpad(h::text, 2, '0') AS hour,\n  COALESCE(SUM(e.kwh), 0) AS kwh\nFROM generate_series(0, 23) h\nLEFT JOIN (\n  SELECT\n    EXTRACT(hour FROM c.date + make_interval(hours => $utc_offset))::int AS hour,\n    GREATEST(c.charge_energy_added - LAG(c.charge_energy_added)\n      OVER (PARTITION BY c.charging_process_id ORDER BY c.date), 0) AS kwh\n  FROM charges c\n  JOIN charging_processes cp ON cp.id = c.charging_process_id\n  WHERE $__timeFilter(cp.start_date) AND cp.car_id IN ($car_id)\n    AND NOT COALESCE(c.fast_charger_present, false)\n) e ON e.hour = h\nGROUP BY h\nORDER BY h"
+        }
+      ],
+      "description": "AC energy added to the battery in each local hour — shows how much charging happens in the cheap hours. Set the UTC offset of your time zone at the top.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "hour",
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Charging sessions",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "TeslaMate"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "TeslaMate"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  cp.start_date AS \"Start\",\n  c.name AS \"Car\",\n  CASE WHEN EXISTS (SELECT 1 FROM charges c WHERE c.charging_process_id = cp.id AND c.fast_charger_present) THEN 'DC' ELSE COALESCE(g.name, a.name, a.display_name, '—') END AS \"Place\",\n  ROUND(GREATEST(COALESCE(cp.charge_energy_used, 0), COALESCE(cp.charge_energy_added, 0))::numeric, 2) AS \"kWh\",\n  cp.cost AS \"Cost\",\n  ROUND(cp.cost / NULLIF(GREATEST(COALESCE(cp.charge_energy_used, 0), COALESCE(cp.charge_energy_added, 0)), 0)::numeric, 2) AS \"Per kWh\"\nFROM charging_processes cp\nJOIN cars c ON c.id = cp.car_id\nLEFT JOIN geofences g ON g.id = cp.geofence_id\nLEFT JOIN addresses a ON a.id = cp.address_id\nWHERE $__timeFilter(cp.start_date)\n  AND cp.car_id IN ($car_id)\n  AND cp.end_date IS NOT NULL\nORDER BY cp.start_date DESC\nLIMIT 500"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Start"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "kWh",
+            "Cost"
+          ]
+        }
+      }
+    }
+  ]
+}

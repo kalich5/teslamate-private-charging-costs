@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: 「%(price)s」は有効な料金ではありません。"
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: 「%(value)s」は有効な数値ではありません。"
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "エネルギーの %(share)s が最安値で充電されました。"
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = 「計算して保存」をクリックしたときのみ。"
 
@@ -44,6 +48,9 @@ msgstr "時間帯を追加"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "別の処理を実行中です。しばらくしてからもう一度お試しください。"
+
+msgid "At the cheapest price"
+msgstr "最安値"
 
 msgid "Automatic runs are off."
 msgstr "自動実行はオフです。"
@@ -89,6 +96,12 @@ msgstr "更新される充電: %(n)s"
 
 msgid "Charging Costs"
 msgstr "充電費用"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "すべてを最安値で充電していれば、%(cost)s ではなく %(cheapest)s で、%(saving)s 安くなっていました。"
 
 msgid "Charging elsewhere"
 msgstr "その他の場所での充電"
@@ -186,6 +199,12 @@ msgstr "ジオフェンス"
 
 msgid "Host"
 msgstr "ホスト"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr "その日の最安値で充電されたエネルギーの割合と、すべてをその価格で充電した場合の節約額です。この場所の AC 充電について料金表から計算します。"
 
 msgid "Interval must be a number ≥ 0."
 msgstr "間隔は 0 以上の数値で入力してください。"
@@ -310,6 +329,9 @@ msgstr "「%(key)s」がありません。"
 msgid "Monday – Friday"
 msgstr "月曜日～金曜日"
 
+msgid "Month"
+msgstr "月"
+
 msgid "Name"
 msgstr "名前"
 
@@ -325,6 +347,9 @@ msgstr "日付から新しい料金表"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "次回実行: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "選択した期間、この場所での充電はありません。"
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMate にジオフェンスがありません"
@@ -351,6 +376,9 @@ msgstr "kWh毎"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "TeslaMate のジオフェンスを選ぶと、名前・座標・半径が入力されます。"
+
+msgid "Possible saving"
+msgstr "節約できる額"
 
 msgid "Preview"
 msgstr "プレビュー"
@@ -418,6 +446,9 @@ msgstr "保存"
 msgid "Save these costs"
 msgstr "この費用を保存"
 
+msgid "Savings"
+msgstr "節約"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "TeslaMate と同じ環境変数（%(vars)s）で設定します。"
@@ -427,6 +458,9 @@ msgstr "設定"
 
 msgid "Settings saved."
 msgstr "設定を保存しました。"
+
+msgid "Show"
+msgstr "表示"
 
 msgid "Start"
 msgstr "開始"
@@ -455,6 +489,9 @@ msgstr ""
 
 msgid "To"
 msgstr "終了"
+
+msgid "Total"
+msgstr "合計"
 
 msgid "Unavailable"
 msgstr "利用不可"
