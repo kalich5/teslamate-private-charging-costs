@@ -192,6 +192,46 @@ def test_savings_analysis(conn, charges):
     assert result["total"]["cheapest_cost"] == pytest.approx(33 * 4.0)
 
 
+def grafana_sql(sql, car_ids):
+    """Expand the Grafana macros and variables used by the dashboard."""
+    import re
+    sql = re.sub(r"\$__timeFilter\(([\w.]+)\)", r"\1 BETWEEN '2000-01-01' AND '2100-01-01'", sql)
+    return sql.replace("$car_id", ",".join(map(str, car_ids))).replace("$utc_offset", "1")
+
+
+def test_grafana_dashboard_queries(conn, charges):
+    import json
+
+    from importer import prepare_config, run_import
+    run_import(prepare_config(CONFIG), conn=conn)
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE charging_processes SET geofence_id = (SELECT id FROM geofences
+                       WHERE name = 'CI Home') WHERE id = ANY(%s)""",
+                    ([charges["scheduled"], charges["evening"]],))
+        cur.execute("SELECT car_id FROM charging_processes WHERE id = %s", (charges["scheduled"],))
+        car_ids = [cur.fetchone()[0]]
+    conn.commit()
+
+    with open(os.path.join(os.path.dirname(__file__), "grafana", "charging-costs.json")) as f:
+        dashboard = json.load(f)
+    results = {}
+    with conn.cursor() as cur:
+        for panel in dashboard["panels"]:
+            for target in panel["targets"]:
+                cur.execute(grafana_sql(target["rawSql"], car_ids))
+                results[panel["title"]] = cur.fetchall()
+
+    assert results["Cost"] == [(pytest.approx(88.0 + 82.5 + 99.0),)]
+    by_place = {place: float(cost) for place, cost in results["Cost by place ($currency)"]}
+    assert by_place["CI Home"] == pytest.approx(170.5)
+    hours = dict(results["Energy by hour of day (kWh, UTC offset: $utc_offset h)"])
+    assert len(hours) == 24 and float(hours["01"]) == pytest.approx(10)   # 00:00–01:00 UTC → 01 CET
+    assert results["Charges"] == [(3,)]
+    assert results["No cost"] == [(2,)]                     # away_ac, away_dc
+    places = {row[2] for row in results["Charging sessions"]}
+    assert len(results["Charging sessions"]) == 5 and {"CI Home", "DC"} <= places
+
+
 def test_web_interface_reads_teslamate(tmp_path, conn, charges):
     from importer import db_connect, db_settings
     from web import create_app

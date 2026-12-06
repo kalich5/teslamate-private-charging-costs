@@ -24,7 +24,7 @@ Charging costs for your **private chargers** (home, work, cottage, …) in [Tesl
 | 💡 **Savings** | Shows how much energy was charged at the cheapest price and what charging all of it then would have saved |
 | 💱 **Currencies** | Bill in CZK, show in CHF — converted with the ECB rate of the charging day |
 | 🔒 **Safe** | Fills in only charges without a cost; overwriting happens only when you explicitly recalculate, after a preview |
-| 📊 **Grafana-ready** | Writes to `charging_processes.cost`, so TeslaMate's dashboards show the costs |
+| 📊 **Grafana** | Writes to `charging_processes.cost`, so TeslaMate's dashboards show the costs; plus a ready-made [Charging Costs dashboard](#-grafana-dashboard) |
 
 Out of scope: Superchargers and public DC charging (TeslaMate or a dedicated importer handle those).
 
@@ -292,28 +292,34 @@ TeslaMate database
 
 ---
 
-## 📊 Grafana examples
+## 📊 Grafana dashboard
 
-Average price per kWh from the grid, by month:
+[`grafana/charging-costs.json`](grafana/charging-costs.json) is a ready-made **Charging Costs** dashboard for TeslaMate's Grafana:
 
-```sql
-SELECT
-  date_trunc('month', start_date) AS time,
-  ROUND(SUM(cost) / NULLIF(SUM(GREATEST(charge_energy_used, charge_energy_added)), 0), 2) AS "price per kWh"
-FROM charging_processes
-WHERE cost IS NOT NULL
-GROUP BY 1
-ORDER BY 1
-```
+![Grafana dashboard](docs/grafana.png)
 
-Cost per 100 km (assuming ~18 kWh/100 km from the battery):
+- total cost, energy from the grid, average price per kWh, cost per 100 km;
+- charges that still have **no cost** (unknown place, Supercharger not imported yet);
+- cost per month and in total **by place** (TeslaMate geo-fence or address; `DC` for fast charging);
+- average price per kWh by month, AC vs DC;
+- **energy by hour of day** — how much really charges in the cheap hours;
+- list of charges with place, kWh, cost and price per kWh.
 
-```sql
-SELECT
-  ROUND(SUM(cost) / NULLIF(SUM(charge_energy_added), 0) * 18, 2) AS "cost per 100 km"
-FROM charging_processes
-WHERE cost IS NOT NULL
-```
+It reads only TeslaMate's tables, so it also shows costs entered by hand or by other importers.
+
+**Install** — either:
+
+- in Grafana: *Dashboards → New → Import*, upload the JSON file. It uses TeslaMate's data source (`TeslaMate`);
+- or let TeslaMate's Grafana load it on start, next to its own dashboards — add a volume to the `grafana` service in TeslaMate's `docker-compose.yml`:
+
+  ```yaml
+  grafana:
+    volumes:
+      - teslamate-grafana-data:/var/lib/grafana
+      - ./teslamate-private-charging-costs/grafana/charging-costs.json:/dashboards/charging-costs.json:ro
+  ```
+
+At the top of the dashboard, set **Currency** (only a label) and **UTC offset** of your time zone for the hour-of-day chart (+1 in winter, +2 in summer for Central Europe).
 
 ---
 
@@ -355,6 +361,7 @@ translations/      Translations (.po/.mo), babel.cfg for extraction
 tests.py           Tests of the calculation
 tests_web.py       Tests of the web interface, recalculation and translations
 tests_integration.py  Tests against a real TeslaMate database
+grafana/           Charging Costs dashboard for TeslaMate's Grafana
 ci/                TeslaMate for tests, smoke test of the Docker image
 .github/           GitHub Actions (CI) and Dependabot
 config.yaml        Example configuration
@@ -411,7 +418,6 @@ docker compose -f ci/teslamate.yml down -v
 ## 🔮 Roadmap
 
 - [ ] Home Assistant / HDO integration (automatic tariff switching)
-- [ ] Grafana dashboard templates
 
 ---
 
