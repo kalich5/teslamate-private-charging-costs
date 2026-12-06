@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Savings') }}{% endblock %}
+{% macro pct(part, whole) %}{{ ('%.0f%%'|format(100 * part / whole)) if whole else '—' }}{% endmacro %}
+{% block content %}
+<h1 class="title">{{ _('Savings') }}</h1>
+<p class="mb-4">{{ _('How much of the energy was charged at the cheapest price of the day, and how much charging all of it at that price would have saved. Calculated from your price lists for AC charges at the location.') }}</p>
+
+{% if not names %}
+  <p class="has-text-grey">{{ _('No locations yet. Add your home (or any private charger) and its electricity tariff.') }}</p>
+{% else %}
+<form method="get" class="columns is-align-items-flex-end mb-4">
+  <div class="column field">
+    <label class="label" for="location">{{ _('Location') }}</label>
+    <div class="select is-fullwidth">
+      <select id="location" name="location">
+        {% for n in names %}<option {{ 'selected' if n == location }}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="column field">
+    <label class="label" for="from">{{ _('From') }}</label>
+    <input class="input" id="from" name="from" value="{{ date_from.isoformat() }}" placeholder="YYYY-MM-DD" pattern="\d{4}-\d{2}-\d{2}">
+  </div>
+  <div class="column field">
+    <label class="label" for="to">{{ _('To') }}</label>
+    <input class="input" id="to" name="to" value="{{ date_to.isoformat() }}" placeholder="YYYY-MM-DD" pattern="\d{4}-\d{2}-\d{2}">
+  </div>
+  <div class="column is-narrow field"><button class="button is-info">{{ _('Show') }}</button></div>
+</form>
+{% endif %}
+
+{% if error %}<div class="notification is-danger is-light">{{ error }}</div>{% endif %}
+
+{% if result %}
+  {% set t = result.total %}
+  {% if t.charges %}
+  <div class="notification is-info is-light">
+    {{ _('%(share)s of the energy was charged at the cheapest price.', share=pct(t.cheap_kwh, t.kwh)) }}
+    {{ _('Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — %(saving)s less.',
+         cheapest='%.2f %s'|format(t.cheapest_cost, result.currency),
+         cost='%.2f %s'|format(t.cost, result.currency),
+         saving='%.2f %s'|format(t.cost - t.cheapest_cost, result.currency)) }}
+  </div>
+  <div class="table-container">
+    <table class="table is-fullwidth is-striped">
+      <thead><tr>
+        <th>{{ _('Month') }}</th><th class="has-text-right">{{ _('Charges') }}</th><th class="has-text-right">kWh</th>
+        <th>{{ _('At the cheapest price') }}</th>
+        <th class="has-text-right">{{ _('Cost') }} ({{ result.currency }})</th>
+        <th class="has-text-right">{{ _('At the cheapest price') }} ({{ result.currency }})</th>
+        <th class="has-text-right">{{ _('Possible saving') }} ({{ result.currency }})</th>
+      </tr></thead>
+      <tbody>
+      {% for m in result.months %}
+        <tr>
+          <td>{{ m.month }}</td>
+          <td class="has-text-right">{{ m.charges }}</td>
+          <td class="has-text-right">{{ '%.1f'|format(m.kwh) }}</td>
+          <td class="share-cell">
+            <progress class="progress is-success is-small mb-0" value="{{ m.cheap_kwh }}" max="{{ m.kwh or 1 }}"></progress>
+            <span class="is-size-7">{{ pct(m.cheap_kwh, m.kwh) }}</span>
+          </td>
+          <td class="has-text-right">{{ '%.2f'|format(m.cost) }}</td>
+          <td class="has-text-right">{{ '%.2f'|format(m.cheapest_cost) }}</td>
+          <td class="has-text-right">{{ '%.2f'|format(m.cost - m.cheapest_cost) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr>
+        <th>{{ _('Total') }}</th>
+        <th class="has-text-right">{{ t.charges }}</th>
+        <th class="has-text-right">{{ '%.1f'|format(t.kwh) }}</th>
+        <th class="is-size-7">{{ pct(t.cheap_kwh, t.kwh) }}</th>
+        <th class="has-text-right">{{ '%.2f'|format(t.cost) }}</th>
+        <th class="has-text-right">{{ '%.2f'|format(t.cheapest_cost) }}</th>
+        <th class="has-text-right">{{ '%.2f'|format(t.cost - t.cheapest_cost) }}</th>
+      </tr></tfoot>
+    </table>
+  </div>
+  {% else %}
+    <p class="has-text-grey">{{ _('No charges at this location in the selected period.') }}</p>
+  {% endif %}
+  {% if result.errors %}<p class="help is-danger">{{ _('Errors: %(n)s', n=result.errors) }}</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: tr\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: '%(price)s' geçerli bir fiyat değil."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: '%(value)s' geçerli bir sayı değil."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "Enerjinin %(share)s kadarı en düşük fiyattan şarj edildi."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = yalnızca “Hesapla ve kaydet”e tıkladığınızda."
 
@@ -44,6 +48,9 @@ msgstr "Zaman dilimi ekle"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Başka bir çalışma sürüyor, biraz sonra tekrar deneyin."
+
+msgid "At the cheapest price"
+msgstr "En düşük fiyattan"
 
 msgid "Automatic runs are off."
 msgstr "Otomatik çalıştırma kapalı."
@@ -82,12 +89,24 @@ msgstr "Yapılandırma %(path)s konumuna kaydedilemiyor: %(error)s"
 msgid "Charges"
 msgstr "Şarjlar"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Başka yerlerdeki şarjlara sabit ücret uygulanır."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Güncellenecek şarjlar: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Şarj Tutarları"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "Hepsini en düşük fiyattan şarj etmek %(cost)s yerine %(cheapest)s tutardı — %(saving)s daha az."
+
+msgid "Charging elsewhere"
+msgstr "Başka yerlerde şarj"
 
 msgid "Config is empty or not a mapping."
 msgstr "Yapılandırma boş veya geçersiz."
@@ -147,15 +166,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Düzenle"
 
+msgid "Elsewhere"
+msgstr "Başka yer"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Başka yer (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Bitiş"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Her iki tarihi de YYYY-AA-GG biçiminde girin."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Tarihi YYYY-AA-GG biçiminde girin."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Hatalar: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK 'price' ve isteğe bağlı olarak 'valid_from' içermelidir."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "kWh başına sabit ücret (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Şu tarihten itibaren şarjlar için"
 
 msgid "From"
 msgstr "Başlangıç"
@@ -165,6 +204,15 @@ msgstr "Coğrafi-Sınırlar"
 
 msgid "Host"
 msgstr "Sunucu"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Enerjinin ne kadarının günün en düşük fiyatından şarj edildiği ve hepsini bu fiyattan şarj "
+"etmenin ne kadar tasarruf sağlayacağı. Konumdaki AC şarjlar için fiyat listelerinizden "
+"hesaplanır."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Aralık ≥ 0 olan bir sayı olmalıdır."
@@ -297,6 +345,9 @@ msgstr "'%(key)s' eksik."
 msgid "Monday – Friday"
 msgstr "Pazartesi – Cuma"
 
+msgid "Month"
+msgstr "Ay"
+
 msgid "Name"
 msgstr "İsim"
 
@@ -312,6 +363,9 @@ msgstr "Tarihten itibaren yeni fiyat listesi"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Sonraki çalışma: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Seçilen dönemde bu konumda şarj yok."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMate'te coğrafi sınır yok"
@@ -340,6 +394,9 @@ msgstr "kWh başına"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Ad, koordinatlar ve yarıçapı doldurmak için bir TeslaMate coğrafi sınırı seçin."
+
+msgid "Possible saving"
+msgstr "Olası tasarruf"
 
 msgid "Preview"
 msgstr "Önizleme"
@@ -407,6 +464,9 @@ msgstr "Kaydet"
 msgid "Save these costs"
 msgstr "Bu tutarları kaydet"
 
+msgid "Savings"
+msgstr "Tasarruf"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "TeslaMate'te olduğu gibi ortam değişkenleriyle (%(vars)s) ayarlanır."
@@ -417,6 +477,9 @@ msgstr "Ayarlar"
 msgid "Settings saved."
 msgstr "Ayarlar kaydedildi."
 
+msgid "Show"
+msgstr "Göster"
+
 msgid "Start"
 msgstr "Başlangıç"
 
@@ -425,6 +488,9 @@ msgstr "Tarife saatleri bu saat dilimindeki yerel saatlerdir. Yaz saati otomatik
 
 msgid "TeslaMate database"
 msgstr "TeslaMate veritabanı"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Sabit ücret ≥ 0 bir sayı olmalıdır."
 
 msgid "The start date must not be after the end date."
 msgstr "Başlangıç tarihi bitiş tarihinden sonra olamaz."
@@ -441,6 +507,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Bitiş"
+
+msgid "Total"
+msgstr "Toplam"
 
 msgid "Unavailable"
 msgstr "Mevcut değil"
@@ -461,6 +530,16 @@ msgstr "Bilinmeyen saat dilimi '%(tz)s'."
 msgid "Updated: %(n)s"
 msgstr "Güncellenen: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Tüm konumlarınızın dışında yapılan ve maliyeti olmayan AC şarjlar için kullanılır (ör. "
+"arkadaşlarda veya işte). DC hızlı şarj (Supercharger, Ionity…) asla fiyatlandırılmaz, maliyeti "
+"operatörden gelir. Kapatmak için fiyatı boş bırakın; tüm eski şarjları dahil etmek için tarihi "
+"boş bırakın."
+
 msgid "User"
 msgstr "Kullanıcı"
 
@@ -473,8 +552,15 @@ msgstr "Web Uygulaması"
 msgid "Write costs to TeslaMate now?"
 msgstr "Tutarlar şimdi TeslaMate'e yazılsın mı?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "%(date)s tarihinden itibaren şarjlar için"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "TeslaMate'te girilen ve daha önce hesaplanan tutarlar dahil. Önce önizlemeyi kontrol edin."
+
+msgid "off"
+msgstr "kapalı"
 
 msgid "pending"
 msgstr "bekliyor"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_Hant\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s：「%(price)s」不是有效的價格。"
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s：「%(value)s」不是有效的數字。"
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s 的電量以最低價格充入。"
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = 僅在點擊「計算並儲存」時執行。"
 
@@ -44,6 +48,9 @@ msgstr "新增時段"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "另一個工作正在執行，請稍後再試。"
+
+msgid "At the cheapest price"
+msgstr "最低價格"
 
 msgid "Automatic runs are off."
 msgstr "自動執行已關閉。"
@@ -80,12 +87,24 @@ msgstr "無法將設定儲存到 %(path)s：%(error)s"
 msgid "Charges"
 msgstr "充電紀錄"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "其他地點的充電按固定價格計算。"
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "待更新的充電：%(n)s"
 
 msgid "Charging Costs"
 msgstr "充電費用"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "如果全部以最低價格充電，費用將是 %(cheapest)s 而不是 %(cost)s — 少 %(saving)s。"
+
+msgid "Charging elsewhere"
+msgstr "其他地點充電"
 
 msgid "Config is empty or not a mapping."
 msgstr "設定為空或無效。"
@@ -142,15 +161,35 @@ msgstr "每個價目表從其日期起生效，直到下一個開始；最早的
 msgid "Edit"
 msgstr "編輯"
 
+msgid "Elsewhere"
+msgstr "其他地點"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "其他地點 (AC)：%(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "結束"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "請按 YYYY-MM-DD 格式輸入兩個日期。"
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "請以 YYYY-MM-DD 格式輸入日期。"
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "錯誤：%(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK 必須包含 'price'，可選 'valid_from'。"
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "每 kWh 固定價格 (%(currency)s)"
+
+msgid "For charges from"
+msgstr "適用於此日期之後的充電"
 
 msgid "From"
 msgstr "從"
@@ -160,6 +199,12 @@ msgstr "收藏地點"
 
 msgid "Host"
 msgstr "主機"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr "以當天最低價格充入的電量占比，以及若全部按該價格充電可節省多少。根據該地點交流充電的價目表計算。"
 
 msgid "Interval must be a number ≥ 0."
 msgstr "間隔必須是 ≥ 0 的數字。"
@@ -284,6 +329,9 @@ msgstr "缺少「%(key)s」。"
 msgid "Monday – Friday"
 msgstr "週一至週五"
 
+msgid "Month"
+msgstr "月份"
+
 msgid "Name"
 msgstr "名稱"
 
@@ -299,6 +347,9 @@ msgstr "從某日期起的新價目表"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "下次執行：%(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "所選期間內此地點沒有充電。"
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMate 中沒有收藏地點"
@@ -325,6 +376,9 @@ msgstr "每度"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "選擇一個 TeslaMate 收藏地點以填入名稱、座標和半徑。"
+
+msgid "Possible saving"
+msgstr "可節省"
 
 msgid "Preview"
 msgstr "預覽"
@@ -392,6 +446,9 @@ msgstr "儲存"
 msgid "Save these costs"
 msgstr "儲存這些費用"
 
+msgid "Savings"
+msgstr "節省"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "與 TeslaMate 相同，透過環境變數（%(vars)s）設定。"
@@ -402,6 +459,9 @@ msgstr "設定"
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
+msgid "Show"
+msgstr "顯示"
+
 msgid "Start"
 msgstr "開始"
 
@@ -410,6 +470,9 @@ msgstr "電價時間為此時區的當地時間，夏令時間會自動處理。
 
 msgid "TeslaMate database"
 msgstr "TeslaMate 資料庫"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "固定價格必須是 ≥ 0 的數字。"
 
 msgid "The start date must not be after the end date."
 msgstr "開始日期不能晚於結束日期。"
@@ -424,6 +487,9 @@ msgstr "時間為 24 小時制（HH:MM）；最後一個時段結束於 24:00。
 
 msgid "To"
 msgstr "至"
+
+msgid "Total"
+msgstr "合計"
 
 msgid "Unavailable"
 msgstr "無法使用"
@@ -444,6 +510,12 @@ msgstr "未知時區「%(tz)s」。"
 msgid "Updated: %(n)s"
 msgstr "已更新：%(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr "用於在您所有地點之外、尚無費用的交流充電（例如在朋友家或公司）。直流快充（Supercharger、Ionity…）從不計價，其費用由營運商提供。價格留空即關閉；日期留空則包括所有更早的充電。"
+
 msgid "User"
 msgstr "使用者"
 
@@ -456,8 +528,15 @@ msgstr "網頁應用程式"
 msgid "Write costs to TeslaMate now?"
 msgstr "現在將費用寫入 TeslaMate 嗎？"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "適用於 %(date)s 之後的充電"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "包括在 TeslaMate 中輸入的費用和先前計算的費用。請先查看預覽。"
+
+msgid "off"
+msgstr "關閉"
 
 msgid "pending"
 msgstr "待處理"

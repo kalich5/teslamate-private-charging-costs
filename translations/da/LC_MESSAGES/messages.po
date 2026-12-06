@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: da\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: '%(price)s' er ikke en gyldig pris."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: '%(value)s' er ikke et gyldigt tal."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s af energien blev opladet til den laveste pris."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = kun når du klikker på »Beregn og gem«."
 
@@ -44,6 +48,9 @@ msgstr "Tilføj tidsblok"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "En anden kørsel er i gang. Prøv igen om lidt."
+
+msgid "At the cheapest price"
+msgstr "Til laveste pris"
 
 msgid "Automatic runs are off."
 msgstr "Automatiske kørsler er slået fra."
@@ -82,12 +89,26 @@ msgstr "Kan ikke gemme konfigurationen i %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Opladninger"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Opladninger andre steder får fast pris."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Opladninger, der opdateres: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Udgifter til opladning"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"At oplade det hele til den laveste pris ville have kostet %(cheapest)s i stedet for %(cost)s — "
+"%(saving)s mindre."
+
+msgid "Charging elsewhere"
+msgstr "Opladning andre steder"
 
 msgid "Config is empty or not a mapping."
 msgstr "Konfigurationen er tom eller ugyldig."
@@ -147,15 +168,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Rediger"
 
+msgid "Elsewhere"
+msgstr "Andre steder"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Andre steder (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Slut"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Angiv begge datoer som ÅÅÅÅ-MM-DD."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Angiv datoen som ÅÅÅÅ-MM-DD."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Fejl: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK skal indeholde 'price' og eventuelt 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Fast pris pr. kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "For opladninger fra"
 
 msgid "From"
 msgstr "Fra"
@@ -165,6 +206,14 @@ msgstr "Geografiske afgrænsninger"
 
 msgid "Host"
 msgstr "Vært"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Hvor meget energi der blev opladet til dagens laveste pris, og hvor meget det ville have sparet "
+"at oplade det hele til den pris. Beregnet ud fra dine prislister for AC-opladninger på stedet."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Intervallet skal være et tal ≥ 0."
@@ -297,6 +346,9 @@ msgstr "Mangler '%(key)s'."
 msgid "Monday – Friday"
 msgstr "Mandag – fredag"
 
+msgid "Month"
+msgstr "Måned"
+
 msgid "Name"
 msgstr "Navn"
 
@@ -312,6 +364,9 @@ msgstr "Ny prisliste fra dato"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Næste kørsel: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Ingen opladninger på dette sted i den valgte periode."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "Ingen geografiske afgrænsninger i TeslaMate"
@@ -338,6 +393,9 @@ msgstr "Per kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Vælg en geografisk afgrænsning fra TeslaMate for at udfylde navn, koordinater og radius."
+
+msgid "Possible saving"
+msgstr "Mulig besparelse"
 
 msgid "Preview"
 msgstr "Forhåndsvisning"
@@ -405,6 +463,9 @@ msgstr "Gem"
 msgid "Save these costs"
 msgstr "Gem disse priser"
 
+msgid "Savings"
+msgstr "Besparelse"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Angives med miljøvariabler (%(vars)s), ligesom i TeslaMate."
@@ -415,6 +476,9 @@ msgstr "Indstillinger"
 msgid "Settings saved."
 msgstr "Indstillinger gemt."
 
+msgid "Show"
+msgstr "Vis"
+
 msgid "Start"
 msgstr "Start"
 
@@ -423,6 +487,9 @@ msgstr "Tariftider er lokal tid i denne tidszone. Sommertid håndteres automatis
 
 msgid "TeslaMate database"
 msgstr "TeslaMate-database"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Den faste pris skal være et tal ≥ 0."
 
 msgid "The start date must not be after the end date."
 msgstr "Startdatoen må ikke ligge efter slutdatoen."
@@ -439,6 +506,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Til"
+
+msgid "Total"
+msgstr "I alt"
 
 msgid "Unavailable"
 msgstr "Ikke tilgængelig"
@@ -459,6 +529,16 @@ msgstr "Ukendt tidszone '%(tz)s'."
 msgid "Updated: %(n)s"
 msgstr "Opdateret: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Bruges til AC-opladninger uden for alle dine steder, som ikke har en pris (f.eks. hos venner "
+"eller på arbejdet). DC-lynopladning (Supercharger, Ionity…) prissættes aldrig, prisen kommer fra "
+"operatøren. Lad prisen være tom for at slå det fra; lad datoen være tom for at medtage alle ældre"
+" opladninger."
+
 msgid "User"
 msgstr "Bruger"
 
@@ -471,8 +551,15 @@ msgstr "Webapp"
 msgid "Write costs to TeslaMate now?"
 msgstr "Skriv priserne til TeslaMate nu?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "for opladninger fra %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "herunder priser indtastet i TeslaMate og tidligere beregnede priser. Tjek forhåndsvisningen først."
+
+msgid "off"
+msgstr "fra"
 
 msgid "pending"
 msgstr "afventer"

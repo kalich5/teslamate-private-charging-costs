@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: cs\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: „%(price)s“ není platná cena."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: „%(value)s“ není platné číslo."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s energie se nabilo za nejnižší cenu."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = jen po kliknutí na „Spočítat a uložit“."
 
@@ -44,6 +48,9 @@ msgstr "Přidat časový úsek"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Právě probíhá jiný výpočet, zkuste to za chvíli znovu."
+
+msgid "At the cheapest price"
+msgstr "Za nejnižší cenu"
 
 msgid "Automatic runs are off."
 msgstr "Automatické spouštění je vypnuté."
@@ -82,12 +89,24 @@ msgstr "Nastavení nelze uložit do %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Nabíjení"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Nabíjení jinde dostane pevnou cenu."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Nabíjení k aktualizaci: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Náklady na nabíjení"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "Kdyby se vše nabilo za nejnižší cenu, stálo by to %(cheapest)s místo %(cost)s — o %(saving)s méně."
+
+msgid "Charging elsewhere"
+msgstr "Nabíjení jinde"
 
 msgid "Config is empty or not a mapping."
 msgstr "Nastavení je prázdné nebo neplatné."
@@ -146,15 +165,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Upravit"
 
+msgid "Elsewhere"
+msgstr "Jinde"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Jinde (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Konec"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Zadejte obě data ve formátu RRRR-MM-DD."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Zadejte datum ve tvaru RRRR-MM-DD."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Chyby: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK musí obsahovat 'price' a volitelně 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Pevná cena za kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Pro nabíjení od"
 
 msgid "From"
 msgstr "Od"
@@ -164,6 +203,14 @@ msgstr "Geofence"
 
 msgid "Host"
 msgstr "Server"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Kolik energie se nabilo za nejnižší cenu dne a kolik by se ušetřilo, kdyby se za ni nabilo "
+"všechno. Počítá se z vašich ceníků pro AC nabíjení na daném místě."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Interval musí být číslo ≥ 0."
@@ -292,6 +339,9 @@ msgstr "Chybí „%(key)s“."
 msgid "Monday – Friday"
 msgstr "Pondělí – pátek"
 
+msgid "Month"
+msgstr "Měsíc"
+
 msgid "Name"
 msgstr "Název"
 
@@ -307,6 +357,9 @@ msgstr "Nový ceník od data"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Další spuštění: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Na tomto místě ve zvoleném období nebylo žádné nabíjení."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "V TeslaMate nejsou žádné geofence"
@@ -337,6 +390,9 @@ msgstr "Za kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Vyberte geofence z TeslaMate a vyplní se název, souřadnice i poloměr."
+
+msgid "Possible saving"
+msgstr "Možná úspora"
 
 msgid "Preview"
 msgstr "Náhled"
@@ -404,6 +460,9 @@ msgstr "Uložit"
 msgid "Save these costs"
 msgstr "Uložit tyto ceny"
 
+msgid "Savings"
+msgstr "Úspora"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Nastavuje se proměnnými prostředí (%(vars)s), stejně jako v TeslaMate."
@@ -414,6 +473,9 @@ msgstr "Nastavení"
 msgid "Settings saved."
 msgstr "Nastavení uloženo."
 
+msgid "Show"
+msgstr "Zobrazit"
+
 msgid "Start"
 msgstr "Začátek"
 
@@ -422,6 +484,9 @@ msgstr "Časy tarifů jsou místní časy v tomto pásmu. Letní čas se řeší
 
 msgid "TeslaMate database"
 msgstr "Databáze TeslaMate"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Pevná cena musí být číslo ≥ 0."
 
 msgid "The start date must not be after the end date."
 msgstr "Počáteční datum nesmí být po koncovém."
@@ -438,6 +503,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Do"
+
+msgid "Total"
+msgstr "Celkem"
 
 msgid "Unavailable"
 msgstr "Nedostupné"
@@ -458,6 +526,15 @@ msgstr "Neznámé časové pásmo „%(tz)s“."
 msgid "Updated: %(n)s"
 msgstr "Aktualizováno: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Použije se pro AC nabíjení mimo všechna vaše místa, která nemají cenu (např. u známých nebo v "
+"práci). Rychlé DC nabíjení (Supercharger, Ionity…) se nikdy nenaceňuje, jeho cenu dodá "
+"provozovatel. Prázdná cena funkci vypne; prázdné datum zahrne i všechna starší nabíjení."
+
 msgid "User"
 msgstr "Uživatel"
 
@@ -470,8 +547,15 @@ msgstr "Webová aplikace"
 msgid "Write costs to TeslaMate now?"
 msgstr "Zapsat ceny do TeslaMate?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "pro nabíjení od %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "včetně cen zadaných v TeslaMate a dříve spočítaných cen. Nejdřív zkontrolujte náhled."
+
+msgid "off"
+msgstr "vypnuto"
 
 msgid "pending"
 msgstr "čeká"

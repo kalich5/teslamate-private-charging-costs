@@ -26,7 +26,7 @@
       {% for s in result.sessions %}
         <tr>
           <td>{{ s.start|dt(config.TIMEZONE) }}</td>
-          <td>{{ s.location or '—' }}</td>
+          <td>{% if s.location %}{{ s.location }}{% elif s.fallback %}<i>{{ _('Elsewhere') }}</i>{% else %}—{% endif %}</td>
           <td class="has-text-right">{{ '%.2f'|format(s.kwh) if s.kwh is not none }}</td>
           {% if recalc %}<td class="has-text-right has-text-grey">{{ '%.2f'|format(s.old_cost) if s.old_cost is not none else '—' }}</td>{% endif %}
           <td class="has-text-right">{{ '%.2f'|format(s.cost) if s.cost is not none }}</td>

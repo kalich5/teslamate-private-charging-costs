@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: ”%(price)s” ei ole kelvollinen hinta."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: ”%(value)s” ei ole kelvollinen luku."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s energiasta ladattiin halvimmalla hinnalla."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = vain kun napsautat ”Laske ja tallenna”."
 
@@ -44,6 +48,9 @@ msgstr "Lisää aikajakso"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Toinen suoritus on käynnissä, yritä hetken kuluttua uudelleen."
+
+msgid "At the cheapest price"
+msgstr "Halvimmalla hinnalla"
 
 msgid "Automatic runs are off."
 msgstr "Automaattiset suoritukset ovat pois päältä."
@@ -82,12 +89,26 @@ msgstr "Määritystä ei voi tallentaa kohteeseen %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Lataukset"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Muualla tehdyt lataukset saavat kiinteän hinnan."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Päivitettävät lataukset: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Latauskustannukset"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Kaiken lataaminen halvimmalla hinnalla olisi maksanut %(cheapest)s eikä %(cost)s — %(saving)s "
+"vähemmän."
+
+msgid "Charging elsewhere"
+msgstr "Lataus muualla"
 
 msgid "Config is empty or not a mapping."
 msgstr "Määritys on tyhjä tai virheellinen."
@@ -147,15 +168,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Muokkaa"
 
+msgid "Elsewhere"
+msgstr "Muualla"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Muualla (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Loppu"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Anna molemmat päivämäärät muodossa VVVV-KK-PP."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Anna päivämäärä muodossa VVVV-KK-PP."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Virheet: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK-osion on sisällettävä 'price' ja valinnaisesti 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Kiinteä hinta / kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Lataukset alkaen"
 
 msgid "From"
 msgstr "Alkaen"
@@ -165,6 +206,14 @@ msgstr "Georajaukset"
 
 msgid "Host"
 msgstr "Palvelin"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Kuinka paljon energiasta ladattiin päivän halvimmalla hinnalla ja paljonko kaiken lataaminen "
+"sillä hinnalla olisi säästänyt. Laskettu hinnastoistasi sijainnin AC-latauksille."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Välin on oltava luku ≥ 0."
@@ -297,6 +346,9 @@ msgstr "”%(key)s” puuttuu."
 msgid "Monday – Friday"
 msgstr "Maanantai – perjantai"
 
+msgid "Month"
+msgstr "Kuukausi"
+
 msgid "Name"
 msgstr "Nimi"
 
@@ -312,6 +364,9 @@ msgstr "Uusi hinnasto päivämäärästä"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Seuraava suoritus: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Ei latauksia tässä sijainnissa valitulla jaksolla."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMatessa ei ole georajauksia"
@@ -340,6 +395,9 @@ msgstr "Per kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Valitse TeslaMaten georajaus, niin nimi, koordinaatit ja säde täytetään."
+
+msgid "Possible saving"
+msgstr "Mahdollinen säästö"
 
 msgid "Preview"
 msgstr "Esikatselu"
@@ -407,6 +465,9 @@ msgstr "Tallenna"
 msgid "Save these costs"
 msgstr "Tallenna nämä hinnat"
 
+msgid "Savings"
+msgstr "Säästö"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Asetetaan ympäristömuuttujilla (%(vars)s), kuten TeslaMatessa."
@@ -417,6 +478,9 @@ msgstr "Asetukset"
 msgid "Settings saved."
 msgstr "Asetukset tallennettu."
 
+msgid "Show"
+msgstr "Näytä"
+
 msgid "Start"
 msgstr "Alku"
 
@@ -425,6 +489,9 @@ msgstr "Tariffien ajat ovat tämän aikavyöhykkeen paikallisaikoja. Kesäaika h
 
 msgid "TeslaMate database"
 msgstr "TeslaMate-tietokanta"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Kiinteän hinnan on oltava luku ≥ 0."
 
 msgid "The start date must not be after the end date."
 msgstr "Alkupäivä ei voi olla loppupäivän jälkeen."
@@ -441,6 +508,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Asti"
+
+msgid "Total"
+msgstr "Yhteensä"
 
 msgid "Unavailable"
 msgstr "Ei saatavilla"
@@ -461,6 +531,16 @@ msgstr "Tuntematon aikavyöhyke ”%(tz)s”."
 msgid "Updated: %(n)s"
 msgstr "Päivitetty: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Käytetään AC-latauksiin kaikkien sijaintiesi ulkopuolella, joilla ei ole hintaa (esim. ystävien "
+"luona tai töissä). DC-pikalatausta (Supercharger, Ionity…) ei koskaan hinnoitella, sen hinta "
+"tulee operaattorilta. Jätä hinta tyhjäksi poistaaksesi käytöstä; jätä päivämäärä tyhjäksi "
+"sisällyttääksesi kaikki vanhemmat lataukset."
+
 msgid "User"
 msgstr "Käyttäjä"
 
@@ -473,8 +553,15 @@ msgstr "Verkkosivu"
 msgid "Write costs to TeslaMate now?"
 msgstr "Kirjoitetaanko hinnat TeslaMateen nyt?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "lataukset alkaen %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "myös TeslaMateen syötetyt ja aiemmin lasketut hinnat. Tarkista ensin esikatselu."
+
+msgid "off"
+msgstr "pois"
 
 msgid "pending"
 msgstr "odottaa"

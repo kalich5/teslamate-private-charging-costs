@@ -444,9 +444,9 @@ class RecalcDB:
 class TestRecalculation:
     from datetime import datetime as _dt
     SESSIONS = [
-        # id, start (UTC), end, lat, lon, added, used, cost
-        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 99.0),
-        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0),  # elsewhere
+        # id, start (UTC), end, lat, lon, added, used, cost, fast (DC)
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 99.0, False),
+        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0, False),  # elsewhere
     ]
 
     @pytest.fixture
@@ -491,6 +491,114 @@ class TestRecalculation:
                                             "recalc_location": "Home",
                                             "recalc_from": "2024-04-01", "recalc_to": "2024-03-01"})
         assert resp.status_code == 400
+
+
+class TestFallback:
+    from datetime import datetime as _dt
+    SESSIONS = [
+        # id, start (UTC), end, lat, lon, added, used, cost, fast (DC)
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, None, False),
+        (2, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 6.0, None, False),
+        (3, _dt(2024, 3, 3, 10), _dt(2024, 3, 3, 11), 49.4000, 15.2000, 40.0, 42.0, None, True),
+        (4, _dt(2024, 2, 3, 10), _dt(2024, 2, 3, 11), 50.0755, 14.4378, 5.0, 5.0, None, False),
+    ]
+
+    @pytest.fixture
+    def setup(self, tmp_path):
+        db = RecalcDB(self.SESSIONS)
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc",
+                         password="", db_connector=db)
+        client = app.test_client()
+        token = csrf(client, "/pc/")
+        assert client.post("/pc/location/new", data=location_form(token)).status_code == 302
+        return client, token, db, tmp_path / "config.yaml"
+
+    def save(self, client, token, price, valid_from=""):
+        return client.post("/pc/settings", data={
+            "csrf_token": token, "base_currency": "CZK", "timezone": "Europe/Prague",
+            "schedule_hours": "0", "fallback_price": price, "fallback_from": valid_from})
+
+    def test_save_and_switch_off(self, setup):
+        client, token, _db, path = setup
+        assert self.save(client, token, "6,5", "2024-03-01").status_code == 302
+        assert yaml.safe_load(path.read_text())["FALLBACK"] == {"price": 6.5, "valid_from": "2024-03-01"}
+        html = client.get("/pc/").get_data(as_text=True)
+        assert "6.5 CZK/kWh" in html and "2024-03-01" in html
+        assert self.save(client, token, "").status_code == 302
+        assert "FALLBACK" not in yaml.safe_load(path.read_text())
+
+    def test_invalid_price(self, setup):
+        client, token, _db, path = setup
+        resp = self.save(client, token, "-3")
+        assert resp.status_code == 400 and "≥ 0" in resp.get_data(as_text=True)
+        assert "FALLBACK" not in yaml.safe_load(path.read_text())
+
+    def test_run_prices_ac_elsewhere_but_not_dc(self, setup):
+        client, token, db, _path = setup
+        self.save(client, token, "6", "2024-03-01")
+        html = client.post("/pc/run", data={"csrf_token": token, "mode": "write"}).get_data(as_text=True)
+        assert "Elsewhere" in html
+        # 1: at Home (Fri 11:00 CET, 7.5); 2: elsewhere 6 kWh × 6; 3: DC skipped; 4: before valid_from
+        assert sorted(db.updates, key=lambda u: u[1]) == [(75.0, 1), (36.0, 2)]
+
+    def test_recalculation_ignores_the_flat_rate(self, setup):
+        client, token, db, _path = setup
+        self.save(client, token, "6")
+        client.post("/pc/run", data={"csrf_token": token, "mode": "write", "recalc_location": "Home",
+                                     "recalc_from": "2024-01-01", "recalc_to": "2024-12-31"})
+        assert db.updates == [(75.0, 1)]
+
+
+class TestSavings:
+    from datetime import datetime as _dt
+    SESSIONS = [
+        # Fri 2024-03-01 10:00–11:00 UTC = 11–12 CET, peak 7.5
+        (1, _dt(2024, 3, 1, 10), _dt(2024, 3, 1, 11), 49.1951, 16.6068, 10.0, 10.0, 75.0, False),
+        # Fri 2024-03-01 23:00 – Sat 01:00 UTC = 00–02 CET Sat, weekend (same as weekday) off-peak 4
+        (2, _dt(2024, 3, 1, 23), _dt(2024, 3, 2, 1), 49.1951, 16.6068, 20.0, 20.0, 80.0, False),
+        # April, at home, off-peak
+        (3, _dt(2024, 4, 2, 1), _dt(2024, 4, 2, 3), 49.1951, 16.6068, 8.0, 8.0, None, False),
+        # elsewhere, and DC at home: not counted
+        (4, _dt(2024, 3, 2, 10), _dt(2024, 3, 2, 11), 50.0755, 14.4378, 5.0, 5.0, 12.0, False),
+        (5, _dt(2024, 3, 3, 10), _dt(2024, 3, 3, 11), 49.1951, 16.6068, 30.0, 30.0, None, True),
+    ]
+
+    @pytest.fixture
+    def client(self, tmp_path):
+        db = RecalcDB(self.SESSIONS)
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc",
+                         password="", db_connector=db)
+        client = app.test_client()
+        token = csrf(client, "/pc/")
+        assert client.post("/pc/location/new", data=location_form(token)).status_code == 302
+        return client
+
+    def test_months_and_total(self, client):
+        html = client.get("/pc/savings?location=Home&from=2024-03-01&to=2024-04-30").get_data(as_text=True)
+        assert "2024-03" in html and "2024-04" in html
+        # total: 38 kWh, cost 75 + 80 + 32 = 187, cheapest 38 × 4 = 152, 28 of 38 kWh cheap
+        assert "74%" in html
+        assert "152.00 CZK" in html and "187.00 CZK" in html and "35.00 CZK" in html
+
+    def test_defaults_to_the_first_location_and_last_year(self, client):
+        from datetime import date
+        resp = client.get("/pc/savings")
+        assert resp.status_code == 200
+        html = resp.get_data(as_text=True)
+        assert "<option selected>Home</option>" in html
+        assert f'name="to" value="{date.today().isoformat()}"' in html
+        first = re.search(r'name="from" value="(\d{4}-\d{2}-\d{2})"', html).group(1)
+        assert first.endswith("-01") and 330 <= (date.today() - date.fromisoformat(first)).days <= 366
+
+    def test_without_locations(self, tmp_path):
+        app = create_app(config_path=str(tmp_path / "config.yaml"), root_path="/pc", password="")
+        html = app.test_client().get("/pc/savings").get_data(as_text=True)
+        assert "No locations yet" in html
+
+    def test_bad_input(self, client):
+        assert client.get("/pc/savings?location=Nowhere").status_code == 404
+        assert client.get("/pc/savings?from=2024-05-01&to=2024-04-01").status_code == 400
+        assert client.get("/pc/savings?from=yesterday").status_code == 400
 
 
 def test_unwritable_config_shows_error(tmp_path):

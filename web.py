@@ -45,7 +45,18 @@ import config_store
 import i18n
 from geo import find_location
 from i18n import _
-from importer import ConfigError, billed_energy, db_connect, db_settings, prepare_config, run_import, to_float
+from importer import (
+    ConfigError,
+    analyze_savings,
+    billed_energy,
+    db_connect,
+    db_settings,
+    fallback_cost,
+    prepare_config,
+    prepare_fallback,
+    run_import,
+    to_float,
+)
 from pricing import parse_date, parse_time, period_for, tariff_periods
 
 log = logging.getLogger(__name__)
@@ -74,7 +85,9 @@ def safe_url(value):
 
 RECENT_QUERY = """
 SELECT cp.id, cp.start_date, cp.end_date, cp.charge_energy_added, cp.charge_energy_used,
-       cp.cost, p.latitude, p.longitude
+       cp.cost, p.latitude, p.longitude,
+       EXISTS (SELECT 1 FROM charges c
+               WHERE c.charging_process_id = cp.id AND c.fast_charger_present) AS fast
 FROM charging_processes cp
 LEFT JOIN positions p ON p.id = cp.position_id
 WHERE cp.end_date IS NOT NULL
@@ -390,7 +403,7 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
 
     def save_config(config):
         """Validate (when there is something to validate) and write the config."""
-        if config.get("LOCATIONS"):
+        if config.get("LOCATIONS") or config.get("FALLBACK"):
             prepare_config(config)
         write_config(config)
 
@@ -420,12 +433,14 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
     def index():
         cfg = load_config()
         problem = None
+        fallback = None
         try:
+            fallback = prepare_fallback(cfg.get("FALLBACK"))
             if cfg.get("LOCATIONS"):
                 prepare_config(cfg)
         except ConfigError as e:
             problem = str(e)
-        return render_template("index.html", config=cfg,
+        return render_template("index.html", config=cfg, fallback=fallback,
                                locations=[{**loc, "current": current_price_list(loc, cfg)}
                                           for loc in cfg.get("LOCATIONS", [])],
                                problem=problem,
@@ -437,9 +452,10 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
     def sessions():
         cfg = load_config()
         rows, error = [], None
+        fallback = None
         try:
             prepared = prepare_config(cfg)
-            locations = prepared["LOCATIONS"]
+            locations, fallback = prepared["LOCATIONS"], prepared["FALLBACK"]
         except ConfigError:
             locations = cfg.get("LOCATIONS", [])
         try:
@@ -447,12 +463,16 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
             try:
                 with conn.cursor() as cur:
                     cur.execute(RECENT_QUERY, (100,))
-                    for sid, start, end, added, used, cost, lat, lon in cur.fetchall():
+                    for sid, start, end, added, used, cost, lat, lon, fast in cur.fetchall():
                         loc = find_location(to_float(lat), to_float(lon), locations)
-                        rows.append({"id": sid, "start": start, "end": end,
-                                     "kwh": billed_energy(added, used),
-                                     "cost": to_float(cost),
-                                     "location": loc["name"] if loc else None})
+                        kwh = billed_energy(added, used)
+                        flat = not loc and fallback and fallback_cost(
+                            {"start_date": start, "kwh": kwh, "fast": fast}, fallback,
+                            cfg.get("TIMEZONE")) is not None
+                        rows.append({"id": sid, "start": start, "end": end, "kwh": kwh,
+                                     "cost": to_float(cost), "fast": fast,
+                                     "location": loc["name"] if loc else None,
+                                     "fallback": bool(flat)})
             finally:
                 conn.close()
         except Exception as e:
@@ -513,6 +533,39 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
         flash(_("Location '%(name)s' deleted.", name=removed["name"]))
         return redirect(url_for("ui.index"))
 
+    @bp.route("/savings")
+    def savings():
+        cfg = load_config()
+        names = [loc.get("name") for loc in cfg.get("LOCATIONS", [])]
+        today = date.today()
+        try:
+            date_from = parse_date(request.args.get("from") or
+                                   (today.replace(day=1) - timedelta(days=334)).replace(day=1).isoformat())
+            date_to = parse_date(request.args.get("to") or today.isoformat())
+        except ValueError:
+            abort(400, _("Enter both dates as YYYY-MM-DD."))
+        if date_from > date_to:
+            abort(400, _("The start date must not be after the end date."))
+        name = request.args.get("location") or (names[0] if names else None)
+        if name and name not in names:
+            abort(404)
+
+        result, error = None, None
+        if name:
+            try:
+                prepared = prepare_config(cfg)
+                conn = connect()
+                try:
+                    result = analyze_savings(prepared, name, date_from, date_to, conn)
+                finally:
+                    conn.close()
+            except ConfigError as e:
+                error = _("Invalid configuration: %(error)s", error=e)
+            except Exception as e:
+                error = _("Cannot read sessions from the TeslaMate database: %(error)s", error=e)
+        return render_template("savings.html", config=cfg, names=names, location=name,
+                               date_from=date_from, date_to=date_to, result=result, error=error)
+
     @bp.route("/settings", methods=["GET", "POST"])
     def settings():
         cfg = load_config()
@@ -530,6 +583,16 @@ def create_app(config_path=None, root_path=None, password=None, user=None,
                     raise ConfigError(_("Currency must be a 3-letter code, e.g. CZK."))
                 if new_cfg["TIMEZONE"] not in available_timezones():
                     raise ConfigError(_("Unknown timezone '%(tz)s'.", tz=new_cfg["TIMEZONE"]))
+                flat = (request.form.get("fallback_price") or "").strip()
+                new_cfg["FALLBACK"] = {"price": flat,
+                                       "valid_from": (request.form.get("fallback_from") or "").strip()}
+                if flat:
+                    checked = prepare_fallback(new_cfg["FALLBACK"])
+                    new_cfg["FALLBACK"] = {"price": checked["price"]}
+                    if checked["valid_from"]:
+                        new_cfg["FALLBACK"]["valid_from"] = checked["valid_from"].isoformat()
+                else:
+                    new_cfg.pop("FALLBACK")
                 save_config(new_cfg)
                 runner.next_run = None  # re-plan with the new interval
                 flash(_("Settings saved."))

@@ -212,6 +212,40 @@ class TestCalculateCost:
             calculate_cost(self._utc(2026, 4, 13, 5, 0), self._utc(2026, 4, 13, 8, 0), 1.0, loc)
 
 
+class TestCostBreakdown:
+    """WEEKDAY_TARIFFS: 4.0 (00–06, 12–15) / 7.5 (06–12, 15–24); weekend 4.0 all day."""
+
+    def utc(self, *args):
+        return datetime(*args, tzinfo=timezone.utc)
+
+    def test_charging_in_cheapest_block(self):
+        from pricing import cost_breakdown
+        # Monday 2026-04-13, 01:00–03:00: all at 4.0
+        b = cost_breakdown([(self.utc(2026, 4, 13, 1), self.utc(2026, 4, 13, 3), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 40.0, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 10.0})
+
+    def test_charging_across_peak_and_off_peak(self):
+        from pricing import cost_breakdown
+        # Monday 05:00–07:00: 5 kWh at 4.0 + 5 kWh at 7.5
+        b = cost_breakdown([(self.utc(2026, 4, 13, 5), self.utc(2026, 4, 13, 7), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 57.5, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 5.0})
+
+    def test_weekend_uses_its_own_cheapest_price(self):
+        from pricing import cost_breakdown
+        weekend = [{"from": "00:00", "to": "12:00", "price": 3.0},
+                   {"from": "12:00", "to": "24:00", "price": 5.0}]
+        loc = {**LOCATION, "tariffs": prices(WEEKDAY_TARIFFS, weekend)}
+        # Saturday 2026-04-18 12:00–14:00 at 5.0, cheapest that day 3.0
+        b = cost_breakdown([(self.utc(2026, 4, 18, 12), self.utc(2026, 4, 18, 14), 2)], loc)
+        assert b == pytest.approx({"cost": 10.0, "kwh": 2.0, "cheapest_cost": 6.0, "cheap_kwh": 0.0})
+
+    def test_matches_calculate_cost(self):
+        from pricing import cost_breakdown
+        start, end = self.utc(2026, 4, 13, 11, 7), self.utc(2026, 4, 13, 16, 41)
+        assert cost_breakdown([(start, end, 13.3)], LOCATION)["cost"] == pytest.approx(
+            calculate_cost(start, end, 13.3, LOCATION), abs=1e-4)
+
+
 class TestPriceLists:
     """tariffs is a list of price lists valid from a local date."""
     OLD = [{"from": "00:00", "to": "24:00", "price": 4.0}]
@@ -406,6 +440,60 @@ class TestBilledEnergy:
     def test_used_never_below_added(self):
         from importer import billed_energy
         assert billed_energy(Decimal("10.00"), Decimal("9.00")) == pytest.approx(10.0)
+
+
+class TestFallback:
+    START = datetime(2025, 3, 31, 22, 30)   # naive UTC = 1 April 00:30 in Prague
+
+    def session(self, **kw):
+        return {"start_date": self.START, "kwh": 10.0, "fast": False, **kw}
+
+    def test_off_when_missing_or_empty(self):
+        from importer import prepare_fallback
+        assert prepare_fallback(None) is None
+        assert prepare_fallback({}) is None
+
+    def test_parses_price_and_date(self):
+        from datetime import date
+
+        from importer import prepare_fallback
+        assert prepare_fallback({"price": "6,5", "valid_from": "2025-04-01"}) == {
+            "price": 6.5, "valid_from": date(2025, 4, 1)}
+        assert prepare_fallback({"price": 0}) == {"price": 0.0, "valid_from": None}
+
+    @pytest.mark.parametrize("value", [
+        {"price": -1}, {"price": "abc"}, {"price": None}, {"price": "nan"},
+        {"price": 5, "valid_from": "1.4.2025"}, "6.5"])
+    def test_invalid(self, value):
+        from importer import ConfigError, prepare_fallback
+        with pytest.raises(ConfigError):
+            prepare_fallback(value)
+
+    def test_cost(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5})
+        assert fallback_cost(self.session(), fb, "Europe/Prague") == pytest.approx(65.0)
+
+    def test_dc_fast_charging_is_never_priced(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5})
+        assert fallback_cost(self.session(fast=True), fb, "Europe/Prague") is None
+
+    def test_valid_from_uses_local_date(self):
+        from importer import fallback_cost, prepare_fallback
+        fb = prepare_fallback({"price": 6.5, "valid_from": "2025-04-01"})
+        assert fallback_cost(self.session(), fb, "Europe/Prague") == pytest.approx(65.0)
+        assert fallback_cost(self.session(), fb, "UTC") is None   # still 31 March in UTC
+
+    def test_config_with_only_a_fallback_is_valid(self):
+        from importer import prepare_config
+        cfg = prepare_config({"BASE_CURRENCY": "CZK", "LOCATIONS": [], "FALLBACK": {"price": 6}})
+        assert cfg["FALLBACK"]["price"] == 6.0
+
+    def test_config_without_locations_and_fallback_is_invalid(self):
+        from importer import ConfigError, prepare_config
+        with pytest.raises(ConfigError):
+            prepare_config({"BASE_CURRENCY": "CZK", "LOCATIONS": []})
 
 
 class TestDbSettings:

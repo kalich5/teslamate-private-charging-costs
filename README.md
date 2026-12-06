@@ -20,6 +20,8 @@ Charging costs for your **private chargers** (home, work, cottage, …) in [Tesl
 | 🗓 **Price lists over time** | A new contract from 1 July? Add a price list valid from that date and keep the old ones as history |
 | ↩️ **Recalculate the past** | Price all past charges at a location for a chosen period — e.g. right after installing |
 | 🔌 **Accurate** | Uses TeslaMate's charging samples, so scheduled charging (plugged in at 6 pm, charging at night) is priced at the night rate; bills the energy taken from the grid incl. charging losses |
+| 🏠 **Charging elsewhere** | Optional flat rate per kWh for AC charges outside your locations (at friends, at work); DC fast charging is never touched |
+| 💡 **Savings** | Shows how much energy was charged at the cheapest price and what charging all of it then would have saved |
 | 💱 **Currencies** | Bill in CZK, show in CHF — converted with the ECB rate of the charging day |
 | 🔒 **Safe** | Fills in only charges without a cost; overwriting happens only when you explicitly recalculate, after a preview |
 | 📊 **Grafana** | Writes to `charging_processes.cost`, so TeslaMate's dashboards show the costs; plus a ready-made [Charging Costs dashboard](#-grafana-dashboard) |
@@ -115,6 +117,23 @@ Each location has one or more **price lists**. A price list is valid from its da
 - The same runs automatically every *N* hours (Settings → *Run automatically every*, default 6; `0` turns it off).
 - Only charges **without a cost** are touched. Costs entered in TeslaMate or calculated earlier stay as they are.
 
+### Charging elsewhere (flat rate)
+
+*Settings → Charging elsewhere*: one price per kWh (in the TeslaMate currency) for AC charges outside all your locations that have no cost — at friends, at work, at a cottage. Optionally only for charges from a date, so old charges stay empty.
+
+- **DC fast charging (Supercharger, Ionity, …) is never priced** — TeslaMate marks it with `fast_charger_present`. Its real cost comes from the operator, e.g. from [teslamate-supercharger-costs](https://github.com/kalich5/teslamate-supercharger-costs), which would otherwise see a cost already set and skip the charge.
+- A public AC charger paid by card also gets the flat rate; correct it in TeslaMate if needed — it will not be overwritten.
+- Recalculation is per location and never applies the flat rate.
+
+### Savings
+
+![Savings](docs/savings.png)
+
+For a location and a period (default: the last 12 months), month by month: how much of the energy was charged at the **cheapest price of the day** and what the same energy would have cost if all of it had been charged at that price.
+
+- Calculated from your price lists for AC charges at the location, using TeslaMate's charging samples — not from the costs stored in TeslaMate.
+- Amounts are in the location's currency.
+
 ### Recalculate
 
 For one location and a date range: preview the previous and the new cost of each charge, then write.
@@ -165,6 +184,10 @@ Everything you set in the web interface is stored in `data/config.yaml` (a `.bak
 BASE_CURRENCY: CZK          # currency of the costs in TeslaMate
 TIMEZONE: Europe/Prague     # tariff times are local times in this zone
 SCHEDULE_HOURS: 6           # automatic run interval, 0 = off
+
+FALLBACK:                   # optional: AC charges outside all locations
+  price: 6.5                # per kWh in BASE_CURRENCY
+  valid_from: 2026-01-01    # optional: only charges from this local date
 
 LOCATIONS:
   - name: Home
@@ -395,8 +418,6 @@ docker compose -f ci/teslamate.yml down -v
 ## 🔮 Roadmap
 
 - [ ] Home Assistant / HDO integration (automatic tariff switching)
-- [ ] NT-savings optimizer
-- [ ] Fallback flat rate for unknown locations
 
 ---
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: «%(price)s» non è un prezzo valido."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: «%(value)s» non è un numero valido."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "Il %(share)s dell'energia è stato caricato al prezzo più basso."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = solo quando fai clic su «Calcola e salva»."
 
@@ -44,6 +48,9 @@ msgstr "Aggiungi fascia oraria"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "È in corso un'altra esecuzione, riprova tra un momento."
+
+msgid "At the cheapest price"
+msgstr "Al prezzo più basso"
 
 msgid "Automatic runs are off."
 msgstr "Le esecuzioni automatiche sono disattivate."
@@ -82,12 +89,26 @@ msgstr "Impossibile salvare la configurazione in %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Ricariche"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Le ricariche altrove ricevono la tariffa fissa."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Ricariche da aggiornare: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Costo di ricarica"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Caricare tutto al prezzo più basso sarebbe costato %(cheapest)s invece di %(cost)s — %(saving)s "
+"in meno."
+
+msgid "Charging elsewhere"
+msgstr "Ricarica altrove"
 
 msgid "Config is empty or not a mapping."
 msgstr "La configurazione è vuota o non valida."
@@ -147,15 +168,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Modifica"
 
+msgid "Elsewhere"
+msgstr "Altrove"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Altrove (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Fine"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Inserisci entrambe le date come AAAA-MM-GG."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Inserisci la data come AAAA-MM-GG."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Errori: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK deve contenere 'price' e facoltativamente 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Tariffa fissa per kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Per le ricariche dal"
 
 msgid "From"
 msgstr "Da"
@@ -165,6 +206,14 @@ msgstr "Geo-Fence"
 
 msgid "Host"
 msgstr "Host"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Quanta energia è stata caricata al prezzo più basso del giorno e quanto si sarebbe risparmiato "
+"caricando tutto a quel prezzo. Calcolato dai tuoi listini per le ricariche AC nel luogo."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "L'intervallo deve essere un numero ≥ 0."
@@ -297,6 +346,9 @@ msgstr "Manca «%(key)s»."
 msgid "Monday – Friday"
 msgstr "Lunedì – venerdì"
 
+msgid "Month"
+msgstr "Mese"
+
 msgid "Name"
 msgstr "Nome"
 
@@ -312,6 +364,9 @@ msgstr "Nuovo listino da una data"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Prossima esecuzione: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Nessuna ricarica in questo luogo nel periodo scelto."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "Nessuna geo-fence in TeslaMate"
@@ -342,6 +397,9 @@ msgstr "Per kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Scegli una geo-fence di TeslaMate per compilare nome, coordinate e raggio."
+
+msgid "Possible saving"
+msgstr "Risparmio possibile"
 
 msgid "Preview"
 msgstr "Anteprima"
@@ -409,6 +467,9 @@ msgstr "Salva"
 msgid "Save these costs"
 msgstr "Salva questi costi"
 
+msgid "Savings"
+msgstr "Risparmio"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Si imposta con variabili d'ambiente (%(vars)s), come in TeslaMate."
@@ -419,6 +480,9 @@ msgstr "Impostazioni"
 msgid "Settings saved."
 msgstr "Impostazioni salvate."
 
+msgid "Show"
+msgstr "Mostra"
+
 msgid "Start"
 msgstr "Inizio"
 
@@ -427,6 +491,9 @@ msgstr "Gli orari delle tariffe sono orari locali di questo fuso. L'ora legale �
 
 msgid "TeslaMate database"
 msgstr "Database di TeslaMate"
+
+msgid "The flat rate must be a number ≥ 0."
+msgstr "La tariffa fissa deve essere un numero ≥ 0."
 
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
@@ -443,6 +510,9 @@ msgstr ""
 
 msgid "To"
 msgstr "A"
+
+msgid "Total"
+msgstr "Totale"
 
 msgid "Unavailable"
 msgstr "Non disponibile"
@@ -463,6 +533,16 @@ msgstr "Fuso orario sconosciuto «%(tz)s»."
 msgid "Updated: %(n)s"
 msgstr "Aggiornate: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Usata per le ricariche AC fuori da tutti i tuoi luoghi che non hanno un costo (ad es. da amici o "
+"al lavoro). La ricarica rapida DC (Supercharger, Ionity…) non viene mai calcolata, il suo costo "
+"arriva dall'operatore. Lascia vuoto il prezzo per disattivarla; lascia vuota la data per "
+"includere tutte le ricariche precedenti."
+
 msgid "User"
 msgstr "Utente"
 
@@ -475,10 +555,17 @@ msgstr "Web App"
 msgid "Write costs to TeslaMate now?"
 msgstr "Scrivere ora i costi in TeslaMate?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "per le ricariche dal %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr ""
 "compresi i costi inseriti in TeslaMate e quelli calcolati in precedenza. Controlla prima "
 "l'anteprima."
+
+msgid "off"
+msgstr "disattivato"
 
 msgid "pending"
 msgstr "in attesa"
