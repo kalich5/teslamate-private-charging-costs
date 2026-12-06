@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -82,12 +82,18 @@ msgstr "Määritystä ei voi tallentaa kohteeseen %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Lataukset"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Muualla tehdyt lataukset saavat kiinteän hinnan."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Päivitettävät lataukset: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Latauskustannukset"
+
+msgid "Charging elsewhere"
+msgstr "Lataus muualla"
 
 msgid "Config is empty or not a mapping."
 msgstr "Määritys on tyhjä tai virheellinen."
@@ -147,15 +153,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Muokkaa"
 
+msgid "Elsewhere"
+msgstr "Muualla"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Muualla (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Loppu"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Anna molemmat päivämäärät muodossa VVVV-KK-PP."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Anna päivämäärä muodossa VVVV-KK-PP."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Virheet: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK-osion on sisällettävä 'price' ja valinnaisesti 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Kiinteä hinta / kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Lataukset alkaen"
 
 msgid "From"
 msgstr "Alkaen"
@@ -426,6 +452,9 @@ msgstr "Tariffien ajat ovat tämän aikavyöhykkeen paikallisaikoja. Kesäaika h
 msgid "TeslaMate database"
 msgstr "TeslaMate-tietokanta"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Kiinteän hinnan on oltava luku ≥ 0."
+
 msgid "The start date must not be after the end date."
 msgstr "Alkupäivä ei voi olla loppupäivän jälkeen."
 
@@ -461,6 +490,16 @@ msgstr "Tuntematon aikavyöhyke ”%(tz)s”."
 msgid "Updated: %(n)s"
 msgstr "Päivitetty: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Käytetään AC-latauksiin kaikkien sijaintiesi ulkopuolella, joilla ei ole hintaa (esim. ystävien "
+"luona tai töissä). DC-pikalatausta (Supercharger, Ionity…) ei koskaan hinnoitella, sen hinta "
+"tulee operaattorilta. Jätä hinta tyhjäksi poistaaksesi käytöstä; jätä päivämäärä tyhjäksi "
+"sisällyttääksesi kaikki vanhemmat lataukset."
+
 msgid "User"
 msgstr "Käyttäjä"
 
@@ -473,8 +512,15 @@ msgstr "Verkkosivu"
 msgid "Write costs to TeslaMate now?"
 msgstr "Kirjoitetaanko hinnat TeslaMateen nyt?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "lataukset alkaen %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "myös TeslaMateen syötetyt ja aiemmin lasketut hinnat. Tarkista ensin esikatselu."
+
+msgid "off"
+msgstr "pois"
 
 msgid "pending"
 msgstr "odottaa"

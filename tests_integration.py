@@ -64,6 +64,8 @@ def charges(conn):
       scheduled  — Mon 2025-03-03, plugged in 18:00 CET, charging 00:00–02:00 (off-peak)
       evening    — Mon 2025-08-04 19:00–21:00 CEST (peak), no samples
       elsewhere  — outside the location, cost 99 (must stay untouched)
+      away_ac    — outside the location, AC, no cost (flat rate only)
+      away_dc    — outside the location, DC fast charger, no cost (never priced)
     """
     with conn.cursor() as cur:
         cur.execute("INSERT INTO car_settings DEFAULT VALUES RETURNING id")
@@ -95,7 +97,14 @@ def charges(conn):
                               position("2025-08-04 17:00", HOME)),
             "elsewhere": charge("2025-08-05 09:00", "2025-08-05 10:00", 10, 11,
                                 position("2025-08-05 09:00", ELSEWHERE), cost=99),
+            "away_ac": charge("2025-08-06 09:00", "2025-08-06 12:00", 10, 11,
+                              position("2025-08-06 09:00", ELSEWHERE)),
+            "away_dc": charge("2025-08-07 09:00", "2025-08-07 09:30", 40, 42,
+                              position("2025-08-07 09:00", ELSEWHERE)),
         }
+        cur.execute("""INSERT INTO charges (charging_process_id, date, charge_energy_added, charger_power,
+                               ideal_battery_range_km, fast_charger_present, fast_charger_brand)
+                       VALUES (%s, '2025-08-07 09:10', 15, 120, 300, true, 'Tesla')""", (ids["away_dc"],))
         for when, added, power in [("2025-03-03 17:00", 0, 0), ("2025-03-03 23:00", 0, 0),
                                    ("2025-03-04 00:00", 10, 11), ("2025-03-04 01:00", 20, 11)]:
             cur.execute("""INSERT INTO charges (charging_process_id, date, charge_energy_added,
@@ -139,7 +148,19 @@ def test_import_prices_charges(conn, charges):
         "scheduled": 88.0,    # 22 kWh from the grid × 4.0 — charged at night
         "evening": 82.5,      # 11 kWh × 7.5 peak
         "elsewhere": 99.0,    # not at the location: untouched
+        "away_ac": None,      # no flat rate configured
+        "away_dc": None,
     }
+
+
+def test_flat_rate_prices_ac_elsewhere_but_never_dc(conn, charges):
+    from importer import prepare_config, run_import
+    config = {**CONFIG, "FALLBACK": {"price": 6, "valid_from": "2025-08-01"}}
+    run_import(prepare_config(config), conn=conn)
+    got = costs(conn, charges)
+    assert got["away_ac"] == 66.0       # 11 kWh × 6
+    assert got["away_dc"] is None       # Supercharger: cost comes from the operator
+    assert got["elsewhere"] == 99.0
 
 
 def test_dry_run_writes_nothing(conn, charges):
@@ -156,7 +177,8 @@ def test_recalculation_overwrites_only_the_location(conn, charges):
     conn.commit()
     run_import(prepare_config(CONFIG), conn=conn, recalculate={
         "location": "CI Home", "date_from": date(2025, 1, 1), "date_to": date(2025, 12, 31)})
-    assert costs(conn, charges) == {"scheduled": 88.0, "evening": 82.5, "elsewhere": 99.0}
+    assert costs(conn, charges) == {"scheduled": 88.0, "evening": 82.5, "elsewhere": 99.0,
+                                    "away_ac": None, "away_dc": None}
 
 
 def test_web_interface_reads_teslamate(tmp_path, conn, charges):
@@ -177,4 +199,5 @@ def test_web_interface_reads_teslamate(tmp_path, conn, charges):
     html = client.get("/pc/").get_data(as_text=True)
     assert 'href="https://tm.example.com">TeslaMate</a>' in html
 
-    assert client.get("/pc/sessions").status_code == 200
+    html = client.get("/pc/sessions").get_data(as_text=True)
+    assert "<td>DC</td>" in html     # fast_charger_present is read from charges

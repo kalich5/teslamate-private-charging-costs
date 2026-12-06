@@ -21,6 +21,20 @@
     <input class="input" name="schedule_hours" type="number" min="0" step="0.5" value="{{ config.SCHEDULE_HOURS or 0 }}">
     <p class="help">{{ _('0 = only when you click “Calculate and save”.') }}</p>
   </div>
+
+  <h2 class="title is-5 mt-6">{{ _('Charging elsewhere') }}</h2>
+  <div class="columns is-align-items-flex-end">
+    <div class="column field">
+      <label class="label">{{ _('Flat rate per kWh (%(currency)s)', currency=config.BASE_CURRENCY) }}</label>
+      <input class="input" name="fallback_price" inputmode="decimal" value="{{ config.FALLBACK.price if config.FALLBACK }}" placeholder="{{ _('off') }}">
+    </div>
+    <div class="column field">
+      <label class="label">{{ _('For charges from') }}</label>
+      <input class="input" name="fallback_from" placeholder="YYYY-MM-DD" pattern="\d{4}-\d{2}-\d{2}" value="{{ config.FALLBACK.valid_from if config.FALLBACK and config.FALLBACK.valid_from }}">
+    </div>
+  </div>
+  <p class="help">{{ _('Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave the price empty to switch it off; leave the date empty to include all older charges.') }}</p>
+
   <div class="buttons mt-5"><button class="button is-info">{{ _('Save') }}</button></div>
 </form>
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -82,12 +82,18 @@ msgstr "Impossibile salvare la configurazione in %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Ricariche"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Le ricariche altrove ricevono la tariffa fissa."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Ricariche da aggiornare: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Costo di ricarica"
+
+msgid "Charging elsewhere"
+msgstr "Ricarica altrove"
 
 msgid "Config is empty or not a mapping."
 msgstr "La configurazione è vuota o non valida."
@@ -147,15 +153,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Modifica"
 
+msgid "Elsewhere"
+msgstr "Altrove"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Altrove (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Fine"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Inserisci entrambe le date come AAAA-MM-GG."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Inserisci la data come AAAA-MM-GG."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Errori: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK deve contenere 'price' e facoltativamente 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Tariffa fissa per kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Per le ricariche dal"
 
 msgid "From"
 msgstr "Da"
@@ -428,6 +454,9 @@ msgstr "Gli orari delle tariffe sono orari locali di questo fuso. L'ora legale �
 msgid "TeslaMate database"
 msgstr "Database di TeslaMate"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "La tariffa fissa deve essere un numero ≥ 0."
+
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
 
@@ -463,6 +492,16 @@ msgstr "Fuso orario sconosciuto «%(tz)s»."
 msgid "Updated: %(n)s"
 msgstr "Aggiornate: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Usata per le ricariche AC fuori da tutti i tuoi luoghi che non hanno un costo (ad es. da amici o "
+"al lavoro). La ricarica rapida DC (Supercharger, Ionity…) non viene mai calcolata, il suo costo "
+"arriva dall'operatore. Lascia vuoto il prezzo per disattivarla; lascia vuota la data per "
+"includere tutte le ricariche precedenti."
+
 msgid "User"
 msgstr "Utente"
 
@@ -475,10 +514,17 @@ msgstr "Web App"
 msgid "Write costs to TeslaMate now?"
 msgstr "Scrivere ora i costi in TeslaMate?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "per le ricariche dal %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr ""
 "compresi i costi inseriti in TeslaMate e quelli calcolati in precedenza. Controlla prima "
 "l'anteprima."
+
+msgid "off"
+msgstr "disattivato"
 
 msgid "pending"
 msgstr "in attesa"

@@ -12,12 +12,12 @@
     </thead>
     <tbody>
     {% for r in rows %}
-      <tr class="{{ 'has-text-grey-light' if not r.location }}">
+      <tr class="{{ 'has-text-grey-light' if not (r.location or r.fallback) }}">
         <td>{{ r.start|dt(config.TIMEZONE) }}</td>
         <td>{{ r.end|dt(config.TIMEZONE) }}</td>
-        <td>{{ r.location or '—' }}</td>
+        <td>{% if r.location %}{{ r.location }}{% elif r.fallback %}<i>{{ _('Elsewhere') }}</i>{% elif r.fast %}DC{% else %}—{% endif %}</td>
         <td class="has-text-right">{{ '%.2f'|format(r.kwh) if r.kwh is not none }}</td>
-        <td class="has-text-right">{% if r.cost is not none %}{{ '%.2f'|format(r.cost) }}{% elif r.location %}<span class="has-text-grey">{{ _('pending') }}</span>{% endif %}</td>
+        <td class="has-text-right">{% if r.cost is not none %}{{ '%.2f'|format(r.cost) }}{% elif r.location or r.fallback %}<span class="has-text-grey">{{ _('pending') }}</span>{% endif %}</td>
         <td class="has-text-right">{{ '%.2f'|format(r.cost / r.kwh) if r.cost is not none and r.kwh }}</td>
       </tr>
     {% endfor %}

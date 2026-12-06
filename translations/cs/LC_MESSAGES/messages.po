@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 13:01+0000\n"
+"POT-Creation-Date: 2026-12-06 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: cs\n"
@@ -82,12 +82,18 @@ msgstr "Nastavení nelze uložit do %(path)s: %(error)s"
 msgid "Charges"
 msgstr "Nabíjení"
 
+msgid "Charges elsewhere get the flat rate."
+msgstr "Nabíjení jinde dostane pevnou cenu."
+
 #, python-format
 msgid "Charges to be updated: %(n)s"
 msgstr "Nabíjení k aktualizaci: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Náklady na nabíjení"
+
+msgid "Charging elsewhere"
+msgstr "Nabíjení jinde"
 
 msgid "Config is empty or not a mapping."
 msgstr "Nastavení je prázdné nebo neplatné."
@@ -146,15 +152,35 @@ msgstr ""
 msgid "Edit"
 msgstr "Upravit"
 
+msgid "Elsewhere"
+msgstr "Jinde"
+
+#, python-format
+msgid "Elsewhere (AC): %(price)s %(currency)s/kWh"
+msgstr "Jinde (AC): %(price)s %(currency)s/kWh"
+
 msgid "End"
 msgstr "Konec"
 
 msgid "Enter both dates as YYYY-MM-DD."
 msgstr "Zadejte obě data ve formátu RRRR-MM-DD."
 
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Zadejte datum ve tvaru RRRR-MM-DD."
+
 #, python-format
 msgid "Errors: %(n)s"
 msgstr "Chyby: %(n)s"
+
+msgid "FALLBACK must be a mapping with 'price' and optionally 'valid_from'."
+msgstr "FALLBACK musí obsahovat 'price' a volitelně 'valid_from'."
+
+#, python-format
+msgid "Flat rate per kWh (%(currency)s)"
+msgstr "Pevná cena za kWh (%(currency)s)"
+
+msgid "For charges from"
+msgstr "Pro nabíjení od"
 
 msgid "From"
 msgstr "Od"
@@ -423,6 +449,9 @@ msgstr "Časy tarifů jsou místní časy v tomto pásmu. Letní čas se řeší
 msgid "TeslaMate database"
 msgstr "Databáze TeslaMate"
 
+msgid "The flat rate must be a number ≥ 0."
+msgstr "Pevná cena musí být číslo ≥ 0."
+
 msgid "The start date must not be after the end date."
 msgstr "Počáteční datum nesmí být po koncovém."
 
@@ -458,6 +487,15 @@ msgstr "Neznámé časové pásmo „%(tz)s“."
 msgid "Updated: %(n)s"
 msgstr "Aktualizováno: %(n)s"
 
+msgid ""
+"Used for AC charges outside all your locations that have no cost (e.g. at friends or at work). "
+"Fast DC charging (Supercharger, Ionity…) is never priced, its cost comes from the operator. Leave"
+" the price empty to switch it off; leave the date empty to include all older charges."
+msgstr ""
+"Použije se pro AC nabíjení mimo všechna vaše místa, která nemají cenu (např. u známých nebo v "
+"práci). Rychlé DC nabíjení (Supercharger, Ionity…) se nikdy nenaceňuje, jeho cenu dodá "
+"provozovatel. Prázdná cena funkci vypne; prázdné datum zahrne i všechna starší nabíjení."
+
 msgid "User"
 msgstr "Uživatel"
 
@@ -470,8 +508,15 @@ msgstr "Webová aplikace"
 msgid "Write costs to TeslaMate now?"
 msgstr "Zapsat ceny do TeslaMate?"
 
+#, python-format
+msgid "for charges from %(date)s"
+msgstr "pro nabíjení od %(date)s"
+
 msgid "including costs entered in TeslaMate and costs calculated earlier. Check the preview first."
 msgstr "včetně cen zadaných v TeslaMate a dříve spočítaných cen. Nejdřív zkontrolujte náhled."
+
+msgid "off"
+msgstr "vypnuto"
 
 msgid "pending"
 msgstr "čeká"
