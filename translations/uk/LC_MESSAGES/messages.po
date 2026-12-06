@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: uk\n"
@@ -31,6 +31,10 @@ msgstr "%(days)s: «%(price)s» — недійсна ціна."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: «%(value)s» — недійсне число."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s енергії заряджено за найнижчою ціною."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = лише коли ви натискаєте «Обчислити та зберегти»."
 
@@ -45,6 +49,9 @@ msgstr "Додати часовий проміжок"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Уже виконується інший запуск, спробуйте ще раз за мить."
+
+msgid "At the cheapest price"
+msgstr "За найнижчою ціною"
 
 msgid "Automatic runs are off."
 msgstr "Автоматичні запуски вимкнено."
@@ -92,6 +99,14 @@ msgstr "Зарядок до оновлення: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Вартість зарядки"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Якби все заряджалося за найнижчою ціною, це коштувало б %(cheapest)s замість %(cost)s — на "
+"%(saving)s менше."
 
 msgid "Charging elsewhere"
 msgstr "Заряджання деінде"
@@ -191,6 +206,14 @@ msgstr "Гео-позиції"
 
 msgid "Host"
 msgstr "Сервер"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Скільки енергії заряджено за найнижчою ціною дня і скільки можна було б заощадити, заряджаючи все"
+" за цією ціною. Розраховується з ваших прайс-листів для AC-заряджань у цьому місці."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Інтервал має бути числом ≥ 0."
@@ -323,6 +346,9 @@ msgstr "Бракує «%(key)s»."
 msgid "Monday – Friday"
 msgstr "Понеділок – пʼятниця"
 
+msgid "Month"
+msgstr "Місяць"
+
 msgid "Name"
 msgstr "Ім'я"
 
@@ -338,6 +364,9 @@ msgstr "Новий цінник з дати"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Наступний запуск: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "У вибраний період у цьому місці не було заряджань."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "У TeslaMate немає гео-позицій"
@@ -366,6 +395,9 @@ msgstr "за кВт·год"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Виберіть гео-позицію з TeslaMate, щоб заповнити назву, координати та радіус."
+
+msgid "Possible saving"
+msgstr "Можлива економія"
 
 msgid "Preview"
 msgstr "Попередній перегляд"
@@ -433,6 +465,9 @@ msgstr "Зберегти"
 msgid "Save these costs"
 msgstr "Зберегти цю вартість"
 
+msgid "Savings"
+msgstr "Економія"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Задається змінними середовища (%(vars)s), як і в TeslaMate."
@@ -442,6 +477,9 @@ msgstr "Налаштування"
 
 msgid "Settings saved."
 msgstr "Налаштування збережено."
+
+msgid "Show"
+msgstr "Показати"
 
 msgid "Start"
 msgstr "Початок"
@@ -470,6 +508,9 @@ msgstr ""
 
 msgid "To"
 msgstr "До"
+
+msgid "Total"
+msgstr "Разом"
 
 msgid "Unavailable"
 msgstr "Недоступно"

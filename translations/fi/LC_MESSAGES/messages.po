@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: ”%(price)s” ei ole kelvollinen hinta."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: ”%(value)s” ei ole kelvollinen luku."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "%(share)s energiasta ladattiin halvimmalla hinnalla."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = vain kun napsautat ”Laske ja tallenna”."
 
@@ -44,6 +48,9 @@ msgstr "Lisää aikajakso"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Toinen suoritus on käynnissä, yritä hetken kuluttua uudelleen."
+
+msgid "At the cheapest price"
+msgstr "Halvimmalla hinnalla"
 
 msgid "Automatic runs are off."
 msgstr "Automaattiset suoritukset ovat pois päältä."
@@ -91,6 +98,14 @@ msgstr "Päivitettävät lataukset: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Latauskustannukset"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Kaiken lataaminen halvimmalla hinnalla olisi maksanut %(cheapest)s eikä %(cost)s — %(saving)s "
+"vähemmän."
 
 msgid "Charging elsewhere"
 msgstr "Lataus muualla"
@@ -191,6 +206,14 @@ msgstr "Georajaukset"
 
 msgid "Host"
 msgstr "Palvelin"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Kuinka paljon energiasta ladattiin päivän halvimmalla hinnalla ja paljonko kaiken lataaminen "
+"sillä hinnalla olisi säästänyt. Laskettu hinnastoistasi sijainnin AC-latauksille."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Välin on oltava luku ≥ 0."
@@ -323,6 +346,9 @@ msgstr "”%(key)s” puuttuu."
 msgid "Monday – Friday"
 msgstr "Maanantai – perjantai"
 
+msgid "Month"
+msgstr "Kuukausi"
+
 msgid "Name"
 msgstr "Nimi"
 
@@ -338,6 +364,9 @@ msgstr "Uusi hinnasto päivämäärästä"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Seuraava suoritus: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Ei latauksia tässä sijainnissa valitulla jaksolla."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMatessa ei ole georajauksia"
@@ -366,6 +395,9 @@ msgstr "Per kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Valitse TeslaMaten georajaus, niin nimi, koordinaatit ja säde täytetään."
+
+msgid "Possible saving"
+msgstr "Mahdollinen säästö"
 
 msgid "Preview"
 msgstr "Esikatselu"
@@ -433,6 +465,9 @@ msgstr "Tallenna"
 msgid "Save these costs"
 msgstr "Tallenna nämä hinnat"
 
+msgid "Savings"
+msgstr "Säästö"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Asetetaan ympäristömuuttujilla (%(vars)s), kuten TeslaMatessa."
@@ -442,6 +477,9 @@ msgstr "Asetukset"
 
 msgid "Settings saved."
 msgstr "Asetukset tallennettu."
+
+msgid "Show"
+msgstr "Näytä"
 
 msgid "Start"
 msgstr "Alku"
@@ -470,6 +508,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Asti"
+
+msgid "Total"
+msgstr "Yhteensä"
 
 msgid "Unavailable"
 msgstr "Ei saatavilla"

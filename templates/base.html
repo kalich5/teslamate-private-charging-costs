@@ -21,6 +21,7 @@
         <div class="navbar-start">
           <a class="navbar-item {{ 'is-active' if request.endpoint in ('ui.index', 'ui.location_new', 'ui.location_edit', 'ui.run') }}" href="{{ url_for('ui.index') }}">{{ _('Locations') }}</a>
           <a class="navbar-item {{ 'is-active' if request.endpoint == 'ui.sessions' }}" href="{{ url_for('ui.sessions') }}">{{ _('Charges') }}</a>
+          <a class="navbar-item {{ 'is-active' if request.endpoint == 'ui.savings' }}" href="{{ url_for('ui.savings') }}">{{ _('Savings') }}</a>
           <a class="navbar-item {{ 'is-active' if request.endpoint == 'ui.settings' }}" href="{{ url_for('ui.settings') }}">{{ _('Settings') }}</a>
         </div>
         {# Links back to TeslaMate and Grafana, from TeslaMate's Settings → URLs #}

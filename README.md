@@ -21,6 +21,7 @@ Charging costs for your **private chargers** (home, work, cottage, …) in [Tesl
 | ↩️ **Recalculate the past** | Price all past charges at a location for a chosen period — e.g. right after installing |
 | 🔌 **Accurate** | Uses TeslaMate's charging samples, so scheduled charging (plugged in at 6 pm, charging at night) is priced at the night rate; bills the energy taken from the grid incl. charging losses |
 | 🏠 **Charging elsewhere** | Optional flat rate per kWh for AC charges outside your locations (at friends, at work); DC fast charging is never touched |
+| 💡 **Savings** | Shows how much energy was charged at the cheapest price and what charging all of it then would have saved |
 | 💱 **Currencies** | Bill in CZK, show in CHF — converted with the ECB rate of the charging day |
 | 🔒 **Safe** | Fills in only charges without a cost; overwriting happens only when you explicitly recalculate, after a preview |
 | 📊 **Grafana-ready** | Writes to `charging_processes.cost`, so TeslaMate's dashboards show the costs |
@@ -123,6 +124,13 @@ Each location has one or more **price lists**. A price list is valid from its da
 - **DC fast charging (Supercharger, Ionity, …) is never priced** — TeslaMate marks it with `fast_charger_present`. Its real cost comes from the operator, e.g. from [teslamate-supercharger-costs](https://github.com/kalich5/teslamate-supercharger-costs), which would otherwise see a cost already set and skip the charge.
 - A public AC charger paid by card also gets the flat rate; correct it in TeslaMate if needed — it will not be overwritten.
 - Recalculation is per location and never applies the flat rate.
+
+### Savings
+
+For a location and a period (default: the last 12 months), month by month: how much of the energy was charged at the **cheapest price of the day** and what the same energy would have cost if all of it had been charged at that price.
+
+- Calculated from your price lists for AC charges at the location, using TeslaMate's charging samples — not from the costs stored in TeslaMate.
+- Amounts are in the location's currency.
 
 ### Recalculate
 
@@ -402,7 +410,6 @@ docker compose -f ci/teslamate.yml down -v
 
 - [ ] Home Assistant / HDO integration (automatic tariff switching)
 - [ ] Grafana dashboard templates
-- [ ] NT-savings optimizer
 
 ---
 

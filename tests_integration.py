@@ -181,6 +181,17 @@ def test_recalculation_overwrites_only_the_location(conn, charges):
                                     "away_ac": None, "away_dc": None}
 
 
+def test_savings_analysis(conn, charges):
+    from importer import analyze_savings, prepare_config
+    result = analyze_savings(prepare_config(CONFIG), "CI Home", date(2025, 1, 1), date(2025, 12, 31), conn)
+    months = {m["month"]: m for m in result["months"]}
+    assert sorted(months) == ["2025-03", "2025-08"]          # charges elsewhere are not counted
+    assert months["2025-03"]["cheap_kwh"] == pytest.approx(22)   # scheduled: all off-peak
+    assert months["2025-08"]["cheap_kwh"] == pytest.approx(0)    # evening: all peak
+    assert result["total"]["cost"] == pytest.approx(88.0 + 82.5)
+    assert result["total"]["cheapest_cost"] == pytest.approx(33 * 4.0)
+
+
 def test_web_interface_reads_teslamate(tmp_path, conn, charges):
     from importer import db_connect, db_settings
     from web import create_app

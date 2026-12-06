@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ko\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: '%(price)s'은(는) 올바른 요금이 아닙니다."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: '%(value)s'은(는) 올바른 숫자가 아닙니다."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "에너지의 %(share)s가 가장 싼 가격으로 충전되었습니다."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = \"계산 후 저장\"을 클릭할 때만."
 
@@ -44,6 +48,9 @@ msgstr "시간대 추가"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "다른 실행이 진행 중입니다. 잠시 후 다시 시도하세요."
+
+msgid "At the cheapest price"
+msgstr "최저가"
 
 msgid "Automatic runs are off."
 msgstr "자동 실행이 꺼져 있습니다."
@@ -89,6 +96,12 @@ msgstr "업데이트할 충전: %(n)s"
 
 msgid "Charging Costs"
 msgstr "충전요금"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr "모두 최저가로 충전했다면 %(cost)s 대신 %(cheapest)s가 들었을 것입니다 — %(saving)s 절약."
 
 msgid "Charging elsewhere"
 msgstr "다른 곳에서 충전"
@@ -188,6 +201,12 @@ msgstr "지오펜스"
 
 msgid "Host"
 msgstr "호스트"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr "하루 중 최저가로 충전된 에너지 비율과, 모두 그 가격으로 충전했다면 절약할 수 있었던 금액입니다. 해당 위치의 AC 충전에 대해 요금표로 계산합니다."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "간격은 0 이상의 숫자여야 합니다."
@@ -312,6 +331,9 @@ msgstr "'%(key)s'이(가) 없습니다."
 msgid "Monday – Friday"
 msgstr "월요일 – 금요일"
 
+msgid "Month"
+msgstr "월"
+
 msgid "Name"
 msgstr "이름"
 
@@ -327,6 +349,9 @@ msgstr "날짜부터 새 요금표"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "다음 실행: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "선택한 기간에 이 위치에서 충전이 없습니다."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "TeslaMate에 지오펜스가 없습니다"
@@ -353,6 +378,9 @@ msgstr "kWh 당"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "TeslaMate 지오펜스를 선택하면 이름, 좌표, 반경이 채워집니다."
+
+msgid "Possible saving"
+msgstr "절약 가능 금액"
 
 msgid "Preview"
 msgstr "미리보기"
@@ -420,6 +448,9 @@ msgstr "저장"
 msgid "Save these costs"
 msgstr "이 비용 저장"
 
+msgid "Savings"
+msgstr "절약"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "TeslaMate와 같은 환경 변수(%(vars)s)로 설정합니다."
@@ -429,6 +460,9 @@ msgstr "설정"
 
 msgid "Settings saved."
 msgstr "설정이 저장되었습니다."
+
+msgid "Show"
+msgstr "보기"
 
 msgid "Start"
 msgstr "시작"
@@ -457,6 +491,9 @@ msgstr ""
 
 msgid "To"
 msgstr "종료"
+
+msgid "Total"
+msgstr "합계"
 
 msgid "Unavailable"
 msgstr "사용불가"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: „%(price)s” nem érvényes ár."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: „%(value)s” nem érvényes szám."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "Az energia %(share)s része a legalacsonyabb áron töltődött."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = csak a „Számítás és mentés” gombra kattintva."
 
@@ -44,6 +48,9 @@ msgstr "Idősáv hozzáadása"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Egy másik futás folyamatban van, próbálja újra kicsit később."
+
+msgid "At the cheapest price"
+msgstr "A legalacsonyabb áron"
 
 msgid "Automatic runs are off."
 msgstr "Az automatikus futtatás ki van kapcsolva."
@@ -91,6 +98,14 @@ msgstr "Frissítendő töltések: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Töltési költségek"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Ha minden a legalacsonyabb áron töltődött volna, %(cheapest)s lett volna %(cost)s helyett "
+"(megtakarítás: %(saving)s)."
 
 msgid "Charging elsewhere"
 msgstr "Töltés máshol"
@@ -190,6 +205,14 @@ msgstr "Geokerítések"
 
 msgid "Host"
 msgstr "Kiszolgáló"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Mennyi energia töltődött a nap legalacsonyabb árán, és mennyit lehetett volna megtakarítani, ha "
+"minden ezen az áron töltődik. Az árlistái alapján számolva a helyszín AC töltéseire."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "Az intervallumnak ≥ 0 számnak kell lennie."
@@ -322,6 +345,9 @@ msgstr "Hiányzik: „%(key)s”."
 msgid "Monday – Friday"
 msgstr "Hétfő – péntek"
 
+msgid "Month"
+msgstr "Hónap"
+
 msgid "Name"
 msgstr "Név"
 
@@ -337,6 +363,9 @@ msgstr "Új árlista dátumtól"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Következő futás: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "Ezen a helyszínen nem volt töltés a kiválasztott időszakban."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "Nincs geokerítés a TeslaMate-ben"
@@ -365,6 +394,9 @@ msgstr "kWh-nként"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Válasszon egy TeslaMate geokerítést a név, a koordináták és a sugár kitöltéséhez."
+
+msgid "Possible saving"
+msgstr "Lehetséges megtakarítás"
 
 msgid "Preview"
 msgstr "Előnézet"
@@ -432,6 +464,9 @@ msgstr "Mentés"
 msgid "Save these costs"
 msgstr "Költségek mentése"
 
+msgid "Savings"
+msgstr "Megtakarítás"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Környezeti változókkal állítható be (%(vars)s), ugyanúgy, mint a TeslaMate-ben."
@@ -441,6 +476,9 @@ msgstr "Beállítások"
 
 msgid "Settings saved."
 msgstr "Beállítások mentve."
+
+msgid "Show"
+msgstr "Mutat"
 
 msgid "Start"
 msgstr "Kezdés"
@@ -471,6 +509,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Eddig"
+
+msgid "Total"
+msgstr "Összesen"
 
 msgid "Unavailable"
 msgstr "Nem elérhető"

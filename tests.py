@@ -212,6 +212,40 @@ class TestCalculateCost:
             calculate_cost(self._utc(2026, 4, 13, 5, 0), self._utc(2026, 4, 13, 8, 0), 1.0, loc)
 
 
+class TestCostBreakdown:
+    """WEEKDAY_TARIFFS: 4.0 (00–06, 12–15) / 7.5 (06–12, 15–24); weekend 4.0 all day."""
+
+    def utc(self, *args):
+        return datetime(*args, tzinfo=timezone.utc)
+
+    def test_charging_in_cheapest_block(self):
+        from pricing import cost_breakdown
+        # Monday 2026-04-13, 01:00–03:00: all at 4.0
+        b = cost_breakdown([(self.utc(2026, 4, 13, 1), self.utc(2026, 4, 13, 3), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 40.0, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 10.0})
+
+    def test_charging_across_peak_and_off_peak(self):
+        from pricing import cost_breakdown
+        # Monday 05:00–07:00: 5 kWh at 4.0 + 5 kWh at 7.5
+        b = cost_breakdown([(self.utc(2026, 4, 13, 5), self.utc(2026, 4, 13, 7), 10)], LOCATION)
+        assert b == pytest.approx({"cost": 57.5, "kwh": 10.0, "cheapest_cost": 40.0, "cheap_kwh": 5.0})
+
+    def test_weekend_uses_its_own_cheapest_price(self):
+        from pricing import cost_breakdown
+        weekend = [{"from": "00:00", "to": "12:00", "price": 3.0},
+                   {"from": "12:00", "to": "24:00", "price": 5.0}]
+        loc = {**LOCATION, "tariffs": prices(WEEKDAY_TARIFFS, weekend)}
+        # Saturday 2026-04-18 12:00–14:00 at 5.0, cheapest that day 3.0
+        b = cost_breakdown([(self.utc(2026, 4, 18, 12), self.utc(2026, 4, 18, 14), 2)], loc)
+        assert b == pytest.approx({"cost": 10.0, "kwh": 2.0, "cheapest_cost": 6.0, "cheap_kwh": 0.0})
+
+    def test_matches_calculate_cost(self):
+        from pricing import cost_breakdown
+        start, end = self.utc(2026, 4, 13, 11, 7), self.utc(2026, 4, 13, 16, 41)
+        assert cost_breakdown([(start, end, 13.3)], LOCATION)["cost"] == pytest.approx(
+            calculate_cost(start, end, 13.3, LOCATION), abs=1e-4)
+
+
 class TestPriceLists:
     """tariffs is a list of price lists valid from a local date."""
     OLD = [{"from": "00:00", "to": "24:00", "price": 4.0}]

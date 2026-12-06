@@ -11,7 +11,7 @@ import yaml
 from fx import convert
 from geo import find_location
 from i18n import _
-from pricing import calculate_cost_profile, energy_profile, location_zone, validate_location
+from pricing import calculate_cost_profile, cost_breakdown, energy_profile, location_zone, validate_location
 
 logging.basicConfig(
     level=logging.INFO,
@@ -429,6 +429,55 @@ def run_import(config: dict, dry_run: bool = False, conn=None, recalculate: dict
         log.warning("  Errors:   %d", summary["errors"])
     log.info("-" * 50)
     return summary
+
+
+def analyze_savings(config: dict, location_name: str, date_from: date, date_to: date, conn) -> dict:
+    """
+    How much of the energy at a location was charged at the cheapest price,
+    and what charging everything at the cheapest price would have cost.
+
+    Uses the location's price lists (not the costs stored in TeslaMate) for
+    every finished AC charge that started within the local dates.  Amounts are
+    in the location's currency.  Returns ``{"location", "currency", "months":
+    [{"month", "charges", "kwh", "cost", "cheapest_cost", "cheap_kwh"}],
+    "total": {...}, "errors"}``.
+    """
+    location = next((loc for loc in config["LOCATIONS"] if loc["name"] == location_name), None)
+    if location is None:
+        raise ConfigError(_("Unknown location '%(name)s'.", name=location_name))
+    tz = location_zone(location)
+    fields = ("charges", "kwh", "cost", "cheapest_cost", "cheap_kwh")
+    months, errors = {}, 0
+
+    with conn.cursor() as cur:
+        cur.execute(FETCH_RANGE_QUERY, recalculation_range(location, date_from, date_to))
+        rows = cur.fetchall()
+        for tm_id, start, end, lat, lon, added, used, _cost, fast in rows:
+            matched = find_location(to_float(lat), to_float(lon), config["LOCATIONS"])
+            kwh = billed_energy(added, used)
+            if fast or not matched or matched["name"] != location_name or not kwh:
+                continue
+            start, end = as_utc(start), as_utc(end)
+            if end <= start:
+                continue
+            cur.execute(CHARGES_QUERY, (tm_id,))
+            samples = [(as_utc(d), e, p) for d, e, p in cur.fetchall() if d is not None]
+            try:
+                result = cost_breakdown(energy_profile(samples, start, end, kwh), location)
+            except ValueError as e:
+                log.warning("Session %s: %s", tm_id, e)
+                errors += 1
+                continue
+            key = start.astimezone(tz).strftime("%Y-%m")
+            month = months.setdefault(key, {"month": key, **dict.fromkeys(fields, 0)})
+            month["charges"] += 1
+            for field in fields[1:]:
+                month[field] += result[field]
+
+    ordered = [months[k] for k in sorted(months)]
+    total = {field: sum(m[field] for m in ordered) for field in fields}
+    return {"location": location_name, "currency": location["currency"], "months": ordered,
+            "total": total, "errors": errors}
 
 
 def main():

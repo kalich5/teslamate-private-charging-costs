@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: teslamate-private-charging-costs VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:44+0000\n"
+"POT-Creation-Date: 2026-12-06 16:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -30,6 +30,10 @@ msgstr "%(days)s: «%(price)s» no és un preu vàlid."
 msgid "%(field)s: '%(value)s' is not a valid number."
 msgstr "%(field)s: «%(value)s» no és un número vàlid."
 
+#, python-format
+msgid "%(share)s of the energy was charged at the cheapest price."
+msgstr "El %(share)s de l'energia s'ha carregat al preu més baix."
+
 msgid "0 = only when you click “Calculate and save”."
 msgstr "0 = només quan feu clic a «Calcula i desa»."
 
@@ -44,6 +48,9 @@ msgstr "Afegeix un tram horari"
 
 msgid "Another run is in progress, try again in a moment."
 msgstr "Ja hi ha una execució en curs; torneu-ho a provar d'aquí a un moment."
+
+msgid "At the cheapest price"
+msgstr "Al preu més baix"
 
 msgid "Automatic runs are off."
 msgstr "Les execucions automàtiques estan desactivades."
@@ -91,6 +98,14 @@ msgstr "Càrregues per actualitzar: %(n)s"
 
 msgid "Charging Costs"
 msgstr "Despeses de càrrega"
+
+#, python-format
+msgid ""
+"Charging all of it at the cheapest price would have cost %(cheapest)s instead of %(cost)s — "
+"%(saving)s less."
+msgstr ""
+"Carregar-ho tot al preu més baix hauria costat %(cheapest)s en lloc de %(cost)s — %(saving)s "
+"menys."
 
 msgid "Charging elsewhere"
 msgstr "Càrrega en altres llocs"
@@ -191,6 +206,15 @@ msgstr "Geotanques"
 
 msgid "Host"
 msgstr "Servidor"
+
+msgid ""
+"How much of the energy was charged at the cheapest price of the day, and how much charging all of"
+" it at that price would have saved. Calculated from your price lists for AC charges at the "
+"location."
+msgstr ""
+"Quanta energia s'ha carregat al preu més baix del dia i quant s'hauria estalviat carregant-ho tot"
+" a aquest preu. Calculat a partir de les vostres llistes de preus per a les càrregues AC a la "
+"ubicació."
 
 msgid "Interval must be a number ≥ 0."
 msgstr "L'interval ha de ser un número ≥ 0."
@@ -325,6 +349,9 @@ msgstr "Falta «%(key)s»."
 msgid "Monday – Friday"
 msgstr "Dilluns – divendres"
 
+msgid "Month"
+msgstr "Mes"
+
 msgid "Name"
 msgstr "Nom"
 
@@ -340,6 +367,9 @@ msgstr "Nova tarifa a partir d'una data"
 #, python-format
 msgid "Next run: %(time)s"
 msgstr "Propera execució: %(time)s"
+
+msgid "No charges at this location in the selected period."
+msgstr "No hi ha càrregues en aquesta ubicació en el període seleccionat."
 
 msgid "No geo-fences in TeslaMate"
 msgstr "No hi ha geotanques a TeslaMate"
@@ -370,6 +400,9 @@ msgstr "Per kWh"
 
 msgid "Pick a TeslaMate geo-fence to fill in name, coordinates and radius."
 msgstr "Trieu una geotanca de TeslaMate per omplir el nom, les coordenades i el radi."
+
+msgid "Possible saving"
+msgstr "Estalvi possible"
 
 msgid "Preview"
 msgstr "Previsualitza"
@@ -439,6 +472,9 @@ msgstr "Desa"
 msgid "Save these costs"
 msgstr "Desa aquests costos"
 
+msgid "Savings"
+msgstr "Estalvi"
+
 #, python-format
 msgid "Set with environment variables (%(vars)s), the same as in TeslaMate."
 msgstr "Es defineix amb variables d'entorn (%(vars)s), igual que a TeslaMate."
@@ -448,6 +484,9 @@ msgstr "Paràmetres"
 
 msgid "Settings saved."
 msgstr "Paràmetres desats."
+
+msgid "Show"
+msgstr "Mostra"
 
 msgid "Start"
 msgstr "Inici"
@@ -478,6 +517,9 @@ msgstr ""
 
 msgid "To"
 msgstr "Fins a"
+
+msgid "Total"
+msgstr "Total"
 
 msgid "Unavailable"
 msgstr "No disponible"
