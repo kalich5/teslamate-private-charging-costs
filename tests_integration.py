@@ -200,4 +200,4 @@ def test_web_interface_reads_teslamate(tmp_path, conn, charges):
     assert 'href="https://tm.example.com">TeslaMate</a>' in html
 
     html = client.get("/pc/sessions").get_data(as_text=True)
-    assert "CI Home" in html
+    assert "<td>DC</td>" in html     # fast_charger_present is read from charges
