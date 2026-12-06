@@ -481,3 +481,44 @@ class TestFx:
         process_session(session, [loc], "CHF")
         assert {url for url, _ in fake_fx} == {"https://api.frankfurter.dev/v1/2026-01-13"}
 
+
+
+class TestGrafanaDashboard:
+    """grafana/charging-costs.json — structure; its SQL runs in tests_integration.py."""
+
+    @pytest.fixture
+    def dashboard(self):
+        import json
+        import os
+        with open(os.path.join(os.path.dirname(__file__), "grafana", "charging-costs.json")) as f:
+            return json.load(f)
+
+    def test_uses_teslamate_datasource(self, dashboard):
+        for panel in dashboard["panels"]:
+            assert panel["datasource"]["uid"] == "TeslaMate", panel["title"]
+            for target in panel["targets"]:
+                assert target["datasource"]["uid"] == "TeslaMate"
+                assert target["rawSql"].strip()
+
+    def test_variables_are_defined(self, dashboard):
+        import re
+        defined = {v["name"] for v in dashboard["templating"]["list"]}
+        text = " ".join([p["title"] for p in dashboard["panels"]]
+                        + [t["rawSql"] for p in dashboard["panels"] for t in p["targets"]])
+        used = set(re.findall(r"\$(?!__)(\w+)", text))
+        assert used <= defined, used - defined
+
+    def test_titles_are_unique(self, dashboard):
+        titles = [p["title"] for p in dashboard["panels"]]
+        assert len(titles) == len(set(titles))
+
+    def test_layout(self, dashboard):
+        ids = [p["id"] for p in dashboard["panels"]]
+        assert len(ids) == len(set(ids))
+        cells = set()
+        for p in dashboard["panels"]:
+            g = p["gridPos"]
+            assert g["x"] + g["w"] <= 24, p["title"]
+            new = {(x, y) for x in range(g["x"], g["x"] + g["w"]) for y in range(g["y"], g["y"] + g["h"])}
+            assert not cells & new, f"{p['title']} overlaps another panel"
+            cells |= new
