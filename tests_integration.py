@@ -227,7 +227,9 @@ def test_grafana_dashboard_queries(conn, charges):
     hours = dict(results["Energy by hour of day (kWh, UTC offset: $utc_offset h)"])
     assert len(hours) == 24 and float(hours["01"]) == pytest.approx(10)   # 00:00–01:00 UTC → 01 CET
     assert results["Charges"] == [(3,)]
-    assert len(results["Charging sessions"]) == 3
+    assert results["No cost"] == [(2,)]                     # away_ac, away_dc
+    places = {row[2] for row in results["Charging sessions"]}
+    assert len(results["Charging sessions"]) == 5 and {"CI Home", "DC"} <= places
 
 
 def test_web_interface_reads_teslamate(tmp_path, conn, charges):
