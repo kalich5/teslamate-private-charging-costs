@@ -127,6 +127,8 @@ Each location has one or more **price lists**. A price list is valid from its da
 
 ### Savings
 
+![Savings](docs/savings.png)
+
 For a location and a period (default: the last 12 months), month by month: how much of the energy was charged at the **cheapest price of the day** and what the same energy would have cost if all of it had been charged at that price.
 
 - Calculated from your price lists for AC charges at the location, using TeslaMate's charging samples — not from the costs stored in TeslaMate.
